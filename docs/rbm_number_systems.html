@@ -1831,6 +1831,15 @@
   .section-4 .v2-step-heading { font-size: 0.95rem; }
   .section-4 .v2-step1-katex .katex { font-size: 0.85rem; }
 
+  .tt-layer-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0.6rem; }
+  .tt-layer-btn { font-family: var(--sans); font-size: 0.85rem; padding: 0.3rem 0.75rem; border-radius: 4px; cursor: pointer; }
+  .tt-figure-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.2rem; margin: 0 0 0.35rem; }
+  .tt-figure { flex: 1 1 420px; max-width: 620px; }
+  .tt-svg { width: 100%; height: auto; display: block; }
+  .tt-captions { flex: 1 1 220px; }
+  .tt-caption { margin: 0 0 0.8rem; }
+  .tt-caption-title { color: var(--ink); }
+
   .v2-weights-table-wrap { overflow-x: auto; margin: 0 0 0.6rem; }
   .v2-weights-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); }
   .v2-weights-table th, .v2-weights-table td { text-align: left; font-weight: 400; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -4977,6 +4986,54 @@
         <p class="v2-step1-line">RMSE = root mean square error; MAE = mean absolute error; both are in stars, and lower is better.</p>
       </div>
 
+      <div class="v2-step1" id="section-4-step5">
+        <span class="v2-step-heading">Step 5 &middot; Training vs testing on 1k users</span>
+
+        <p class="v2-step1-line">Across 1k users, &#120123; lands closer to the actual test rating: RMSE 0.8431 &rarr; 0.7829, MAE 0.6481 &rarr; 0.5940.</p>
+
+        <div class="tt-layer-buttons" id="tt-layer-buttons">
+          <button type="button" class="tt-layer-btn" data-layer="1" aria-pressed="true">1 Training</button>
+          <button type="button" class="tt-layer-btn" data-layer="2" aria-pressed="false">2 Reconstruction v&#770;</button>
+          <button type="button" class="tt-layer-btn" data-layer="3" aria-pressed="false">3 Reading the rating</button>
+          <button type="button" class="tt-layer-btn" data-layer="4" aria-pressed="false">4 Testing</button>
+        </div>
+
+        <div class="tt-figure-row">
+          <div class="tt-figure">
+            <svg class="tt-svg" id="tt-svg" viewBox="0 0 520 500" role="img" aria-label="Hyperbolic plane with real part A on the horizontal axis and k times B on the vertical axis; one line per user parallel to e plus, starting at the user's mean b on e minus"></svg>
+          </div>
+          <div class="tt-captions">
+            <div class="tt-caption" data-layer="1">
+              <p class="v2-step1-line tt-caption-title">1 Training</p>
+              <p class="v2-step1-line">one line per user, from mean b</p>
+              <p class="v2-step1-line">15 of 1k shown; bold = User 24127</p>
+            </div>
+            <div class="tt-caption" data-layer="2" hidden>
+              <p class="v2-step1-line tt-caption-title">2 Reconstruction v&#770;</p>
+              <p class="v2-step1-line">trained weights, one pass v &rarr; h &rarr; v&#770;</p>
+              <p class="v2-step1-line">v&#770;&#8331; &ne; b, so v&#770; sits off the line</p>
+            </div>
+            <div class="tt-caption" data-layer="3" hidden>
+              <p class="v2-step1-line tt-caption-title">3 Reading the rating</p>
+              <p class="v2-step1-line">Step 4 rule: r&#770; = r&#770;&#8330; + 4.5(b &minus; v&#770;&#8331;)</p>
+              <p class="v2-step1-line">slide v&#770; along the real axis back to the user's own line</p>
+            </div>
+            <div class="tt-caption" data-layer="4" hidden>
+              <p class="v2-step1-line tt-caption-title">4 Testing</p>
+              <p class="v2-step1-line">&#9679; &#8477; prediction, gray: &#8477; error</p>
+              <p class="v2-step1-line">&#9675; &#120123; prediction, red: &#120123; error</p>
+              <p class="v2-step1-line">&#9711; actual test rating</p>
+              <p class="v2-step1-line">across 1k users: &rho; = 0.7499, slope = 0.8274</p>
+              <p class="v2-step1-line">RMSE 0.8431 &rarr; 0.7829, MAE 0.6481 &rarr; 0.5940</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="v2-step1-line">points are per-user averages over test movies</p>
+
+        <script type="application/json" id="tt-data">{"rho":0.7499,"slope":0.8274,"focus":24127,"users":[{"id":94976,"mu":2.7718,"b":0.5048,"r":0.4205,"rp":0.6221,"vp":0.6221,"vm":0.6581,"d":0.4688},{"id":44530,"mu":2.9892,"b":0.5532,"r":0.5729,"rp":0.6247,"vp":0.6247,"vm":0.656,"d":0.5219},{"id":76630,"mu":3.1086,"b":0.5797,"r":0.4868,"rp":0.5931,"vp":0.5931,"vm":0.6724,"d":0.5005},{"id":68558,"mu":3.2135,"b":0.603,"r":0.6085,"rp":0.6702,"vp":0.6702,"vm":0.6627,"d":0.6104},{"id":104345,"mu":3.2913,"b":0.6203,"r":0.5508,"rp":0.614,"vp":0.614,"vm":0.6711,"d":0.5632},{"id":70770,"mu":3.354,"b":0.6342,"r":0.5957,"rp":0.6255,"vp":0.6255,"vm":0.6621,"d":0.5976},{"id":25345,"mu":3.4232,"b":0.6496,"r":0.5786,"rp":0.6645,"vp":0.6645,"vm":0.6699,"d":0.6442},{"id":91643,"mu":3.4871,"b":0.6638,"r":0.6644,"rp":0.6841,"vp":0.6841,"vm":0.6565,"d":0.6915},{"id":55237,"mu":3.5562,"b":0.6792,"r":0.6493,"rp":0.6501,"vp":0.6501,"vm":0.6617,"d":0.6675},{"id":127256,"mu":3.5977,"b":0.6884,"r":0.7551,"rp":0.6897,"vp":0.6897,"vm":0.6553,"d":0.7228},{"id":81487,"mu":3.664,"b":0.7031,"r":0.6837,"rp":0.6694,"vp":0.6694,"vm":0.6589,"d":0.7136},{"id":127453,"mu":3.729,"b":0.7176,"r":0.6246,"rp":0.678,"vp":0.678,"vm":0.6563,"d":0.7393},{"id":115870,"mu":3.8034,"b":0.7341,"r":0.6809,"rp":0.6743,"vp":0.6743,"vm":0.6626,"d":0.7458},{"id":43180,"mu":3.916,"b":0.7591,"r":0.7571,"rp":0.654,"vp":0.654,"vm":0.6636,"d":0.7495},{"id":90186,"mu":4.0807,"b":0.7957,"r":0.7222,"rp":0.6764,"vp":0.6764,"vm":0.6662,"d":0.8056},{"id":24127,"mu":3.4557,"b":0.6568,"r":0.6224,"rp":0.652,"vp":0.652,"vm":0.6621,"d":0.6468}]}</script>
+      </div>
+
       <div class="v2-step1">
         <span class="v2-step-heading">&#8477; baseline</span>
         <p class="v2-step1-line v2-step1-inline-katex">Real RBM on <span class="v2-tex" data-tex="V_+"></span> and <span class="v2-tex" data-tex="M"></span>: 128 hidden units, CD-1, 50 epochs.</p>
@@ -5017,6 +5074,7 @@
       <li class="snav-sub"><a href="#section-4-step2" data-target="section-4-step2" data-body="section-4-body"><span class="snav-title">Step 2 &middot; Hyperbolic weights</span></a></li>
       <li class="snav-sub"><a href="#section-4-step3" data-target="section-4-step3" data-body="section-4-body"><span class="snav-title">Step 3 &middot; CD-1 training and hidden layer</span></a></li>
       <li class="snav-sub"><a href="#section-4-step4" data-target="section-4-step4" data-body="section-4-body"><span class="snav-title">Step 4 &middot; Predict the missing ratings</span></a></li>
+      <li class="snav-sub"><a href="#section-4-step5" data-target="section-4-step5" data-body="section-4-body"><span class="snav-title">Step 5 &middot; Training vs testing on 1k users</span></a></li>
   </ol>
 </nav>
 
@@ -6158,6 +6216,101 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
   update();
+})();
+</script>
+
+<script>
+(function () {
+  var dataEl = document.getElementById("tt-data");
+  var svg = document.getElementById("tt-svg");
+  if (!dataEl || !svg) return;
+  var D = JSON.parse(dataEl.textContent);
+  var NS = "http://www.w3.org/2000/svg";
+  var PURPLE = "#534AB7", GRAY = "#8b8e94", RED = "#c0392b", GREEN = "#2e8b57", INK = "#16181c";
+  // equal scale on both axes so e+ and e- sit at 45 degrees
+  var X0 = 50, Y0 = 20, S = 450 / 1.05, AMIN = -0.05, BMAX = 0.5;
+  function px(A) { return X0 + (A - AMIN) * S; }
+  function py(B) { return Y0 + (BMAX - B) * S; }
+  // point p e+ + m e-  ->  A = (p + m)/2, B = (p - m)/2
+  function pt(p, m) { return [px((p + m) / 2), py((p - m) / 2)]; }
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  function text(x, y, s, attrs, parent) {
+    var t = el("text", Object.assign({ x: x, y: y }, attrs || {}), parent);
+    t.textContent = s;
+    return t;
+  }
+  var defs = el("defs", {});
+  var mk = el("marker", { id: "tt-arrow", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" }, defs);
+  el("path", { d: "M0,0 L10,5 L0,10 z", fill: PURPLE }, mk);
+
+  // axes, ticks, labels
+  el("line", { class: "d2-axis", x1: px(AMIN), y1: py(0), x2: px(1.0), y2: py(0) });
+  el("line", { class: "d2-axis", x1: px(0), y1: py(BMAX), x2: px(0), y2: py(-0.5) });
+  [0, 0.5, 1].forEach(function (v) { text(px(v), py(-0.5) + 14, String(v), { class: "d2-tick", style: "font-size:11px", "text-anchor": "middle" }); });
+  [-0.5, 0.5].forEach(function (v) { text(px(AMIN) - 5, py(v) + 3, String(v), { class: "d2-tick", style: "font-size:11px", "text-anchor": "end" }); });
+  text(px(0.475), py(-0.5) + 30, "real part A", { class: "d2-axis-label", style: "font-size:13px", "text-anchor": "middle" });
+  text(14, py(0), "k \u00b7 B", { class: "d2-axis-label", style: "font-size:13px", "text-anchor": "middle", transform: "rotate(-90 14 " + py(0) + ")" });
+
+  // e+ and e- diagonals from the origin
+  el("line", { x1: px(0), y1: py(0), x2: px(0.5), y2: py(0.5), stroke: INK, "stroke-width": 1, "stroke-dasharray": "4 3" });
+  el("line", { x1: px(0), y1: py(0), x2: px(0.5), y2: py(-0.5), stroke: INK, "stroke-width": 1, "stroke-dasharray": "4 3" });
+  text(px(0.5) + 6, py(0.5) + 4, "e\u208a", { class: "d2-axis-label", style: "font-size:13px" });
+  text(px(0.5) + 6, py(-0.5) + 4, "e\u208b", { class: "d2-axis-label", style: "font-size:13px" });
+
+  var layers = {};
+  [1, 2, 3, 4].forEach(function (n) { layers[n] = el("g", { "data-layer": n }); });
+  var users = D.users.slice().sort(function (u, v) { return (u.id === D.focus) - (v.id === D.focus); });
+
+  // layer 1: one line per user, parallel to e+, starting at b on e-
+  users.forEach(function (u) {
+    var f = u.id === D.focus, s = pt(0, u.b), e = pt(1, u.b);
+    el("line", { x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: f ? INK : GRAY, "stroke-width": f ? 2.2 : 0.7, "stroke-opacity": f ? 1 : 0.7 }, layers[1]);
+  });
+  // layer 2: reconstruction (v+, v-)
+  users.forEach(function (u) {
+    var p = pt(u.vp, u.vm);
+    el("circle", { cx: p[0], cy: p[1], r: 2.6, fill: PURPLE }, layers[2]);
+  });
+  // layer 3: slide along the real axis to the user's own line, ending at the D prediction
+  users.forEach(function (u) {
+    var p = pt(u.vp, u.vm), q = pt(u.d, u.b);
+    el("line", { x1: p[0], y1: p[1], x2: q[0], y2: p[1], stroke: PURPLE, "stroke-width": 1, "stroke-dasharray": "3 2", "marker-end": "url(#tt-arrow)" }, layers[3]);
+    el("circle", { cx: q[0], cy: q[1], r: 3.2, fill: "none", stroke: PURPLE, "stroke-width": 1.3 }, layers[3]);
+  });
+  // layer 4: R prediction, D prediction, actual rating on each user line; error segments side by side
+  var off = 1.8 / Math.SQRT2;   // shift perpendicular to the line (along e-), in px
+  users.forEach(function (u) {
+    var rp = pt(u.rp, u.b), d = pt(u.d, u.b), r = pt(u.r, u.b);
+    el("line", { x1: rp[0] - off, y1: rp[1] - off, x2: r[0] - off, y2: r[1] - off, stroke: GRAY, "stroke-width": 1.6 }, layers[4]);
+    el("line", { x1: d[0] + off, y1: d[1] + off, x2: r[0] + off, y2: r[1] + off, stroke: RED, "stroke-width": 1.6 }, layers[4]);
+    el("circle", { cx: rp[0], cy: rp[1], r: 2.4, fill: GRAY }, layers[4]);
+    el("circle", { cx: d[0], cy: d[1], r: 3.2, fill: "none", stroke: PURPLE, "stroke-width": 1.3 }, layers[4]);
+    el("circle", { cx: r[0], cy: r[1], r: 4.6, fill: "none", stroke: GREEN, "stroke-width": 1.4 }, layers[4]);
+  });
+
+  var buttons = document.querySelectorAll("#tt-layer-buttons .tt-layer-btn");
+  function paint(btn) {
+    var on = btn.getAttribute("aria-pressed") === "true";
+    btn.style.background = on ? "#534AB7" : "transparent";
+    btn.style.color = on ? "#ffffff" : "#8b8e94";
+    btn.style.border = on ? "1px solid #534AB7" : "1px solid #8b8e94";
+    var n = btn.getAttribute("data-layer");
+    layers[n].style.display = on ? "" : "none";
+    var cap = document.querySelector('.tt-caption[data-layer="' + n + '"]');
+    if (cap) cap.hidden = !on;
+  }
+  buttons.forEach(function (btn) {
+    paint(btn);
+    btn.addEventListener("click", function () {
+      btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      paint(btn);
+    });
+  });
 })();
 </script>
 </body>
