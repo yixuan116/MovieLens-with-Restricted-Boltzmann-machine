@@ -5037,7 +5037,10 @@
             </div>
             <div class="tt-caption" data-layer="5" hidden>
               <p class="v2-step1-line tt-caption-title">5 Strict vs generous</p>
-              <p class="v2-step1-line">strict users: correction down; generous users: correction up (lowest 10% of &mu;<sub>u</sub>: &minus;0.7082 stars; highest 10%: +0.5997 stars)</p>
+              <p class="v2-step1-line">&#8601; down-left: prediction lowered</p>
+              <p class="v2-step1-line">&#8599; up-right: prediction raised</p>
+              <p class="v2-step1-line">correction tracks the actual test gap: &rho; = 0.7499</p>
+              <p class="v2-step1-line">strictest 10%: &minus;0.7082 stars; most generous 10%: +0.5997 stars</p>
             </div>
           </div>
         </div>
@@ -6343,6 +6346,17 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     users.forEach(function (u) {
       var f = u.id === D.focus, s = pt(0, u.b), e = pt(1, u.b);
       el("line", { x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: f ? INK : lineColor(u.mu), "stroke-width": f ? 2.6 : 1.4 }, layers[5]);
+    });
+    // layer 5: correction arrow along the user's line (parallel to e+), from the R prediction to the D prediction
+    users.forEach(function (u) {
+      var col = u.id === D.focus ? INK : lineColor(u.mu);
+      var s = pt(u.rp, u.b), e = pt(u.d, u.b);
+      var dx = e[0] - s[0], dy = e[1] - s[1], len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 6) { el("circle", { cx: e[0], cy: e[1], r: 2.5, fill: col }, layers[5]); return; }
+      var ux = dx / len, uy = dy / len, head = Math.min(9, len * 0.6), half = 4.5;
+      var bx = e[0] - ux * head, by = e[1] - uy * head;
+      el("line", { x1: s[0], y1: s[1], x2: bx, y2: by, stroke: col, "stroke-width": 2.5, "stroke-linecap": "round" }, layers[5]);
+      el("polygon", { points: [e[0], e[1], bx - uy * half, by + ux * half, bx + uy * half, by - ux * half].join(","), fill: col }, layers[5]);
     });
     // layer 2: reconstruction (v+, v-)
     users.forEach(function (u) {

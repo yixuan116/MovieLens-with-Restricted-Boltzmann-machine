@@ -23,6 +23,16 @@
     "generous_n": 100,
     "generous_mean_correction": 0.5996984839439392
   },
+  "arrow_check": {
+    "mu_zero": 3.4723000391502414,
+    "fit_intercept": -3.283009638650238,
+    "fit_slope": 0.9454855863935284,
+    "n_sampled": 15,
+    "n_mismatch_sampled": 0,
+    "mismatch_sampled": [],
+    "focus_arrow": "down-left",
+    "focus_expected": "down-left"
+  },
   "focus_user": 24127,
   "users": [
     {
