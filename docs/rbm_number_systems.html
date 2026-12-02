@@ -1840,11 +1840,13 @@
   .tt-caption { margin: 0 0 0.8rem; }
   .tt-captions .v2-step1-line { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
   .tt-caption-title { color: var(--ink); }
+  .u1-figure { flex: 0 0 65%; max-width: 65%; overflow-x: auto; }
+  .section-4 .v2-step1[id^="section-4-step"] { margin-top: 1.275rem; }   /* one body line (0.85rem x 1.5) above each step heading */
   .tt-legend { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); }
   .tt-legend-bar { flex: 1 1 auto; min-width: 60px; height: 8px; border-radius: 4px; background: linear-gradient(to right, #B5D4F4, #0C447C); }
   .tt-legend span { white-space: nowrap; }
   @media (max-width: 640px) {
-    .tt-figure, .tt-captions { flex: 1 1 100%; max-width: 100%; }
+    .tt-figure, .tt-captions, .u1-figure { flex: 1 1 100%; max-width: 100%; }
   }
 
   .v2-weights-table-wrap { overflow-x: auto; margin: 0 0 0.6rem; }
@@ -5024,8 +5026,8 @@
         </div>
 
         <div class="tt-figure-row">
-          <div class="tt-figure" style="max-width:760px">
-            <svg class="tt-svg" id="u1-svg" viewBox="0 0 805 490" role="img" aria-label="Hyperbolic plane for User 24127: the visible line, every rated movie multiplied by one weight column, and the 128 hidden values inside the diamond D"></svg>
+          <div class="tt-figure u1-figure">
+            <svg class="tt-svg" id="u1-svg" viewBox="0 0 640 520" role="img" aria-label="Hyperbolic plane for User 24127: the visible line, every rated movie multiplied by one weight column, and the 128 hidden values inside the diamond D"></svg>
           </div>
           <div class="tt-captions">
             <div class="tt-caption" data-layer="1">
@@ -6468,130 +6470,198 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
   var D = JSON.parse(dataEl.textContent);
   var NS = "http://www.w3.org/2000/svg";
   var PURPLE = "#534AB7", GRAY = "#8b8e94", GREEN = "#2e8b57", LIGHTGREEN = "#8fcfa4", ORANGE = "#d98a3d", INK = "#16181c";
-  var captions = svg.parentNode.parentNode.querySelector(".tt-captions");
+  var SOFT = "#5a5e66", BG = "#fbfaf7";
+  var figure = svg.parentNode, row = figure.parentNode;
+  var captions = row.querySelector(".tt-captions");
   var buttons = document.querySelectorAll("#u1-layer-buttons .tt-layer-btn");
-
-  // equal scale so e+ and e- sit at 45 degrees; room left of 0 for the B labels and the zoom inset,
-  // room right of A = 1 and above B = 0.62 for the axis labels
-  var padL = 10, padR = 10, padT = 36, padB = 8, S = 360;
-  var A0 = -0.54, A1 = 1.64, B0 = -0.62, B1 = 0.62;
-  var W = Math.round(padL + padR + (A1 - A0) * S), H = Math.round(padT + padB + (B1 - B0) * S);
-  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-  function px(A) { return padL + (A - A0) * S; }
-  function py(B) { return padT + (B1 - B) * S; }
-  // point p e+ + m e-  ->  A = (p + m)/2, B = (p - m)/2
-  function pt(p, m) { return [px((p + m) / 2), py((p - m) / 2)]; }
-  function el(tag, attrs, parent) {
-    var e = document.createElementNS(NS, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    (parent || svg).appendChild(e);
-    return e;
-  }
-  function text(x, y, s, attrs, parent) {
-    var t = el("text", Object.assign({ x: x, y: y }, attrs || {}), parent);
-    t.textContent = s;
-    return t;
-  }
-  var LBL = { class: "d2-axis-label", style: "font-size:11px" };
-  function lbl(x, y, s, anchor, parent) { return text(x, y, s, Object.assign({}, LBL, { "text-anchor": anchor || "start" }), parent); }
-
-  // base, always on: axes from 0 with arrows, the e+ / e- diagonals, labels
-  var defs = el("defs", {});
-  var mk = el("marker", { id: "u1-axis-arrow", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, defs);
-  el("path", { d: "M0,0 L10,5 L0,10 z", fill: "#8b8e94" }, mk);
-  var ox = px(0), oy = py(0);
-  el("line", { x1: ox, y1: oy, x2: px(1.12), y2: oy, stroke: "#8b8e94", "stroke-width": 1, "marker-end": "url(#u1-axis-arrow)" });
-  el("line", { x1: ox, y1: oy, x2: ox, y2: py(0.6), stroke: "#8b8e94", "stroke-width": 1, "marker-end": "url(#u1-axis-arrow)" });
-  lbl(ox - 32, oy + 4, "0", "end");   // left of the zoom box drawn around 0 in layer 2
-  lbl(px(1.03), oy + 16, "real part A = (a + b)/2");
-  lbl(px(1.03), oy + 30, "average of rating and own mean");
-  lbl(ox, py(0.6) - 20, "hyperbolic imaginary part B = (a − b)/2", "middle");
-  lbl(ox, py(0.6) - 7, "gap to own mean", "middle");
-  lbl(ox - 46, oy - 8, "B > 0: above own mean", "end");
-  lbl(ox - 46, oy + 16, "B < 0: below own mean", "end");
-  el("line", { x1: ox, y1: oy, x2: px(0.5), y2: py(0.5), stroke: INK, "stroke-width": 1 });
-  el("line", { x1: ox, y1: oy, x2: px(0.5), y2: py(-0.5), stroke: INK, "stroke-width": 1 });
-  lbl(px(0.5) + 6, py(0.5) + 4, "e₊ · rating a");
-  lbl(px(0.5) + 6, py(-0.5) + 4, "e₋ · mean b");
-
-  var layers = {};
-  [3, 1, 2].forEach(function (n) { layers[n] = el("g", { "data-layer": n }); });
+  // labels use the body text: same family, size and secondary gray as the step lines
+  var bodyFont = getComputedStyle(captions.querySelector(".v2-step1-line") || document.body);
+  var FONT = "font-family:" + bodyFont.fontFamily + ";font-size:" + bodyFont.fontSize + ";fill:" + SOFT;
+  var FS = parseFloat(bodyFont.fontSize) || 13.6;
 
   // every ~60th-of-the-list movie gets a connecting line (movies are sorted by rating)
   var step = Math.ceil(D.movies.length / 60), sampled = [];
   for (var i = 0; i < D.movies.length; i += step) sampled.push(D.movies[i]);
   function a(r) { return (r - 0.5) / 4.5; }
 
-  // layer 1: the user's line, parallel to e+, from b on e-; gray dots at the 10 rating levels;
-  // a light green vertical bar from each dot to the real axis is that rating's gap B
-  var s0 = pt(0, D.b), s1 = pt(1, D.b);
-  el("line", { x1: s0[0], y1: s0[1], x2: s1[0], y2: s1[1], stroke: INK, "stroke-width": 1.6 }, layers[1]);
-  Object.keys(D.levels).forEach(function (r) {
-    var q = pt(a(parseFloat(r)), D.b);
-    el("line", { x1: q[0], y1: q[1], x2: q[0], y2: oy, stroke: LIGHTGREEN, "stroke-width": 1.4 }, layers[1]);
-  });
-  Object.keys(D.levels).forEach(function (r) {
-    var av = a(parseFloat(r)), q = pt(av, D.b);
-    el("circle", { cx: q[0], cy: q[1], r: 3, fill: GRAY }, layers[1]);
-    // count label on the side the green bars leave free: upper left above the real axis, right below it
-    if (av > D.b) text(q[0] - 7, q[1] - 7, "×" + D.levels[r], { class: "d2-tick", style: "font-size:10px", "text-anchor": "end" }, layers[1]);
-    else text(q[0] + 9, q[1] + 4, "×" + D.levels[r], { class: "d2-tick", style: "font-size:10px", "text-anchor": "start" }, layers[1]);
-  });
-  // where the line crosses the real axis: rating = own mean, gap 0
-  var g0 = pt(D.b, D.b);
-  el("circle", { cx: g0[0], cy: g0[1], r: 5, fill: "none", stroke: INK, "stroke-width": 1.2 }, layers[1]);
-  text(g0[0] + 22, g0[1] + 11, "gap = 0", { class: "d2-tick", style: "font-size:10px", "text-anchor": "start" }, layers[1]);
-  el("circle", { cx: s0[0], cy: s0[1], r: 4.5, fill: ORANGE }, layers[1]);
-  text(s0[0] - 8, s0[1] + 4, "mean b", { class: "d2-axis-label", style: "font-size:11px", "text-anchor": "end" }, layers[1]);
+  var layers = {};
+  function render() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-  // layer 2: each movie times column j; thin purple lines from the gray dot to its purple point
-  sampled.forEach(function (m) {
-    var g = pt(a(m[0]), D.b), q = pt(m[1], m[2]);
-    el("line", { x1: g[0], y1: g[1], x2: q[0], y2: q[1], stroke: PURPLE, "stroke-width": 0.5, "stroke-opacity": 0.5 }, layers[2]);
-  });
-  D.movies.forEach(function (m) {
-    var q = pt(m[1], m[2]);
-    el("circle", { cx: q[0], cy: q[1], r: 1.5, fill: PURPLE }, layers[2]);
-  });
-  // zoom inset, top left: the purple points crowd the origin at full scale
-  var ext = 0;
-  D.movies.forEach(function (m) { ext = Math.max(ext, Math.abs((m[1] + m[2]) / 2), Math.abs((m[1] - m[2]) / 2)); });
-  var IN = 155, half = IN / 2, ix = padL + 4, iy = H - padB - IN, icx = ix + half, icy = iy + half;
-  // largest whole zoom at which the farthest purple point still fits inside the inset, centered on 0
-  var Z = Math.max(1, Math.floor((half * 0.97) / (ext * S)));
-  var boxHalf = half / Z, bx0 = px(0) - boxHalf, bx1 = px(0) + boxHalf, by0 = py(0) - boxHalf, by1 = py(0) + boxHalf;
-  el("rect", { x: bx0, y: by0, width: 2 * boxHalf, height: 2 * boxHalf, fill: "none", stroke: PURPLE, "stroke-width": 0.8, "stroke-dasharray": "2 2" }, layers[2]);
-  // connectors: the box's two bottom corners to the inset's two top corners
-  el("line", { x1: bx0, y1: by1, x2: ix, y2: iy, stroke: PURPLE, "stroke-width": 0.6, "stroke-opacity": 0.7 }, layers[2]);
-  el("line", { x1: bx1, y1: by1, x2: ix + IN, y2: iy, stroke: PURPLE, "stroke-width": 0.6, "stroke-opacity": 0.7 }, layers[2]);
-  var inset = el("g", {}, layers[2]);
-  el("rect", { x: ix, y: iy, width: IN, height: IN, fill: "#fbfaf7", stroke: PURPLE, "stroke-width": 0.8 }, inset);
-  el("line", { class: "d2-axis", x1: ix, y1: icy, x2: ix + IN, y2: icy }, inset);
-  el("line", { class: "d2-axis", x1: icx, y1: iy, x2: icx, y2: iy + IN }, inset);
-  D.movies.forEach(function (m) {
-    var A = (m[1] + m[2]) / 2, B = (m[1] - m[2]) / 2;
-    el("circle", { cx: icx + A * S * Z, cy: icy - B * S * Z, r: 1.6, fill: PURPLE }, inset);
-  });
-  text(ix + 5, iy + 13, "\u00d7" + Z + " around 0", { class: "d2-axis-label", style: "font-size:11px" }, inset);
+    // drawn at true pixel size so the labels match the body text; 1:1 scale keeps 45 degrees at 45
+    // never narrower than 600 px: below that the body-size labels cannot stay clear; the box scrolls sideways
+    var W = Math.max(600, Math.round(figure.clientWidth));
+    var stacked = captions.getBoundingClientRect().top > figure.getBoundingClientRect().top + 10;
+    var pad = 8, NA0 = -0.14, NA1 = 1.62, NB0 = -0.62, NB1 = 0.84;
+    var S = (W - 2 * pad) / (NA1 - NA0);
+    var H = stacked ? Math.round((NB1 - NB0) * S + 2 * pad) : 520;
+    S = Math.min(S, (H - 2 * pad) / (NB1 - NB0));
+    var aC = (NA0 + NA1) / 2, bC = (NB0 + NB1) / 2;
+    var A0 = aC - (W - 2 * pad) / S / 2, B1 = bC + (H - 2 * pad) / S / 2;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.style.width = W + "px";
+    svg.style.maxWidth = "none";
+    function px(A) { return pad + (A - A0) * S; }
+    function py(B) { return pad + (B1 - B) * S; }
+    // point p e+ + m e-  ->  A = (p + m)/2, B = (p - m)/2
+    function pt(p, m) { return [px((p + m) / 2), py((p - m) / 2)]; }
+    function el(tag, attrs, parent) {
+      var e = document.createElementNS(NS, tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      (parent || svg).appendChild(e);
+      return e;
+    }
+    function lbl(x, y, s, anchor, parent, extra) {
+      var t = el("text", Object.assign({ x: x, y: y, style: FONT, "text-anchor": anchor || "start" }, extra || {}), parent);
+      t.textContent = s;
+      return t;
+    }
 
-  // layer 3: the diamond D (0, e+, 1, e-), 128 hidden points, column j merged into h_j
-  var d0 = pt(0, 0), dp = pt(1, 0), d1 = pt(1, 1), dm = pt(0, 1);
-  el("polygon", { points: [d0, dp, d1, dm].map(function (q) { return q.join(","); }).join(" "), fill: GREEN, "fill-opacity": 0.04, stroke: GREEN, "stroke-width": 1 }, layers[3]);
-  text(d1[0] + 4, d1[1] - 7, "1", { class: "d2-axis-label", style: "font-size:13px" }, layers[3]);
-  text(px(0.42), py(0.3), "D", { class: "d2-axis-label", style: "font-size:13px", fill: GREEN }, layers[3]);
-  var J = D.j - 1, hj = pt(D.p_plus[J], D.p_minus[J]);
-  sampled.forEach(function (m) {
-    var q = pt(m[1], m[2]);
-    el("line", { x1: q[0], y1: q[1], x2: hj[0], y2: hj[1], stroke: GREEN, "stroke-width": 0.5, "stroke-opacity": 0.55 }, layers[3]);
-  });
-  D.p_plus.forEach(function (pp, k) {
-    var q = pt(pp, D.p_minus[k]);
-    el("circle", { cx: q[0], cy: q[1], r: 2.4, fill: LIGHTGREEN, "fill-opacity": 0.8 }, layers[3]);
-  });
-  el("circle", { cx: hj[0], cy: hj[1], r: 6, fill: GREEN }, layers[3]);
-  var lab = text(hj[0] + 9, hj[1] - 6, "h", { class: "d2-axis-label", style: "font-size:13px", fill: GREEN }, layers[3]);
-  var sb = el("tspan", { "baseline-shift": "sub", style: "font-size:10px" }, lab); sb.textContent = "j";
-  var tail = el("tspan", {}, lab); tail.textContent = " (j = " + D.j + ")";
+    // obstacles for the count labels: line segments and boxes they must stay clear of
+    var segs = [], boxes = [];
+    function addSeg(x1, y1, x2, y2) { segs.push([x1, y1, x2, y2]); }
+    function addBox(b, m) { m = m || 0; boxes.push({ x: b.x - m, y: b.y - m, width: b.width + 2 * m, height: b.height + 2 * m }); }
+    function hitBox(b, c) { return b.x < c.x + c.width && c.x < b.x + b.width && b.y < c.y + c.height && c.y < b.y + b.height; }
+    function hitSeg(b, s) {
+      var n = Math.ceil(Math.hypot(s[2] - s[0], s[3] - s[1]) / 1.5) + 1;
+      for (var k = 0; k <= n; k++) {
+        var x = s[0] + (s[2] - s[0]) * k / n, y = s[1] + (s[3] - s[1]) * k / n;
+        if (x > b.x && x < b.x + b.width && y > b.y && y < b.y + b.height) return true;
+      }
+      return false;
+    }
+
+    // base, always on: axes from 0 with arrows, the e+ / e- diagonals, labels
+    var defs = el("defs", {});
+    var mk = el("marker", { id: "u1-axis-arrow", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" }, defs);
+    el("path", { d: "M0,0 L10,5 L0,10 z", fill: GRAY }, mk);
+    var ox = px(0), oy = py(0);
+    el("line", { x1: ox, y1: oy, x2: px(1.12), y2: oy, stroke: GRAY, "stroke-width": 1, "marker-end": "url(#u1-axis-arrow)" });
+    el("line", { x1: ox, y1: oy, x2: ox, y2: py(0.7), stroke: GRAY, "stroke-width": 1, "marker-end": "url(#u1-axis-arrow)" });
+    addSeg(ox, oy, px(1.12), oy);
+    lbl(px(1.03), oy + FS + 6, "real part A = (a + b)/2");
+    lbl(px(1.03), oy + 2 * FS + 10, "average of rating and own mean");
+    lbl(ox - 6, py(0.7) - FS - 8, "hyperbolic imaginary part B = (a − b)/2");
+    lbl(ox - 6, py(0.7) - 6, "gap to own mean");
+    el("line", { x1: ox, y1: oy, x2: px(0.5), y2: py(0.5), stroke: INK, "stroke-width": 1 });
+    el("line", { x1: ox, y1: oy, x2: px(0.5), y2: py(-0.5), stroke: INK, "stroke-width": 1 });
+    addSeg(ox, oy, px(0.5), py(-0.5));
+    lbl(px(0.5) + 6, py(0.5) + FS * 0.35, "e₊ · rating a");
+    addBox(lbl(px(0.5) + 6, py(-0.5) + FS * 0.35, "e₋ · mean b").getBBox(), 2);
+
+    // layer order: 3 under 1 under 2
+    [3, 1, 2].forEach(function (n) { layers[n] = el("g", { "data-layer": n }); });
+
+    // zoom box geometry (layer 2) is needed now to keep the 0 and B labels clear of it
+    var ext = 0;
+    D.movies.forEach(function (m) { ext = Math.max(ext, Math.abs((m[1] + m[2]) / 2), Math.abs((m[1] - m[2]) / 2)); });
+    var IN = 155, half = IN / 2;
+    var Z = Math.max(1, Math.floor((half * 0.97) / (ext * S)));
+    var boxHalf = half / Z;
+    lbl(ox - boxHalf - 8, oy + FS * 0.35, "0", "end");
+    lbl(ox + boxHalf + 8, oy - 7, "B > 0: above own mean");
+    // below the real axis the gap bars reach the axis, so this label sits on a background-colored halo
+    var bneg = lbl(ox + boxHalf + 8, oy + FS + 5, "B < 0: below own mean", "start", null,
+      { stroke: BG, "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" });
+
+    // layer 1: the user's line, parallel to e+, from b on e-; gray dots at the 10 rating levels;
+    // a light green vertical bar from each dot to the real axis is that rating's gap B
+    var s0 = pt(0, D.b), s1 = pt(1, D.b);
+    var levels = Object.keys(D.levels).map(function (r) { var av = a(parseFloat(r)); return { r: r, n: D.levels[r], q: pt(av, D.b) }; });
+    levels.forEach(function (L) {
+      el("line", { x1: L.q[0], y1: L.q[1], x2: L.q[0], y2: oy, stroke: LIGHTGREEN, "stroke-width": 1.4 }, layers[1]);
+      addSeg(L.q[0], L.q[1], L.q[0], oy);
+    });
+    layers[1].appendChild(bneg);   // halo above the bars
+    addBox(bneg.getBBox(), 2);
+    el("line", { x1: s0[0], y1: s0[1], x2: s1[0], y2: s1[1], stroke: INK, "stroke-width": 1.6 }, layers[1]);
+    addSeg(s0[0], s0[1], s1[0], s1[1]);
+    levels.forEach(function (L) {
+      el("circle", { cx: L.q[0], cy: L.q[1], r: 3, fill: GRAY }, layers[1]);
+      addBox({ x: L.q[0] - 4, y: L.q[1] - 4, width: 8, height: 8 });
+    });
+    // where the line crosses the real axis: rating = own mean, gap 0
+    var g0 = pt(D.b, D.b);
+    el("circle", { cx: g0[0], cy: g0[1], r: 5, fill: "none", stroke: INK, "stroke-width": 1.2 }, layers[1]);
+    addBox({ x: g0[0] - 6, y: g0[1] - 6, width: 12, height: 12 });
+    addBox(lbl(g0[0] - 10, g0[1] - 25, "gap = 0", "end", layers[1]).getBBox(), 2);
+    el("circle", { cx: s0[0], cy: s0[1], r: 4.5, fill: ORANGE }, layers[1]);
+    addBox({ x: s0[0] - 6, y: s0[1] - 6, width: 12, height: 12 });
+    addBox(lbl(s0[0] - 10, s0[1] + FS * 0.35 + 3, "mean b", "end", layers[1]).getBBox(), 2);
+    // count labels: lower-right side of the line at one fixed distance; placed from the largest count down,
+    // and any label that would touch a line, a dot or another label is left out
+    var OFF = 23;   // offset along (1, 1), i.e. perpendicular distance OFF * sqrt(2) from the line
+    levels.slice().sort(function (u, v) { return v.n - u.n; }).forEach(function (L) {
+      var base = L.q[1] + OFF + FS * 0.8;
+      var t = lbl(L.q[0] + OFF, base, "×" + L.n, "start", layers[1]);
+      // glyph box: digits run from about 0.75 em above the baseline to just below it
+      var b = t.getBBox(), bb = { x: b.x - 2, y: base - 0.78 * FS, width: b.width + 4, height: 0.88 * FS };
+      if (segs.some(function (s) { return hitSeg(bb, s); }) || boxes.some(function (c) { return hitBox(bb, c); })) {
+        layers[1].removeChild(t);
+      } else {
+        addBox(bb, 1);
+      }
+    });
+
+    // layer 2: each movie times column j; thin purple lines from the gray dot to its purple point
+    sampled.forEach(function (m) {
+      var g = pt(a(m[0]), D.b), q = pt(m[1], m[2]);
+      el("line", { x1: g[0], y1: g[1], x2: q[0], y2: q[1], stroke: PURPLE, "stroke-width": 0.5, "stroke-opacity": 0.5 }, layers[2]);
+    });
+    D.movies.forEach(function (m) {
+      var q = pt(m[1], m[2]);
+      el("circle", { cx: q[0], cy: q[1], r: 1.5, fill: PURPLE }, layers[2]);
+    });
+    // zoom inset, top right: the purple points crowd the origin at full scale
+    var ix = W - pad - IN - 2, iy = pad + 2, icx = ix + half, icy = iy + half;
+    var bx0 = ox - boxHalf, bx1 = ox + boxHalf, by0 = oy - boxHalf;
+    el("rect", { x: bx0, y: by0, width: 2 * boxHalf, height: 2 * boxHalf, fill: "none", stroke: PURPLE, "stroke-width": 0.8, "stroke-dasharray": "2 2" }, layers[2]);
+    // connectors: the box's two top corners to the inset's two bottom corners
+    el("line", { x1: bx0, y1: by0, x2: ix, y2: iy + IN, stroke: PURPLE, "stroke-width": 0.6, "stroke-opacity": 0.7 }, layers[2]);
+    el("line", { x1: bx1, y1: by0, x2: ix + IN, y2: iy + IN, stroke: PURPLE, "stroke-width": 0.6, "stroke-opacity": 0.7 }, layers[2]);
+    var inset = el("g", {}, layers[2]);
+    el("rect", { x: ix, y: iy, width: IN, height: IN, fill: BG, stroke: PURPLE, "stroke-width": 0.8 }, inset);
+    el("line", { class: "d2-axis", x1: ix, y1: icy, x2: ix + IN, y2: icy }, inset);
+    el("line", { class: "d2-axis", x1: icx, y1: iy, x2: icx, y2: iy + IN }, inset);
+    D.movies.forEach(function (m) {
+      var A = (m[1] + m[2]) / 2, B = (m[1] - m[2]) / 2;
+      el("circle", { cx: icx + A * S * Z, cy: icy - B * S * Z, r: 1.6, fill: PURPLE }, inset);
+    });
+    lbl(ix + 6, iy + FS + 3, "×" + Z + " around 0", "start", inset);
+
+    // layer 3: the diamond D (0, e+, 1, e-), 128 hidden points, column j merged into h_j
+    var d0 = pt(0, 0), dp = pt(1, 0), d1 = pt(1, 1), dm = pt(0, 1);
+    el("polygon", { points: [d0, dp, d1, dm].map(function (q) { return q.join(","); }).join(" "), fill: GREEN, "fill-opacity": 0.04, stroke: GREEN, "stroke-width": 1 }, layers[3]);
+    lbl(d1[0] + 4, d1[1] - 7, "1", "start", layers[3]);
+    lbl(px(0.42), py(0.3), "D", "start", layers[3]);
+    var J = D.j - 1, hj = pt(D.p_plus[J], D.p_minus[J]);
+    sampled.forEach(function (m) {
+      var q = pt(m[1], m[2]);
+      el("line", { x1: q[0], y1: q[1], x2: hj[0], y2: hj[1], stroke: GREEN, "stroke-width": 0.5, "stroke-opacity": 0.55 }, layers[3]);
+    });
+    D.p_plus.forEach(function (pp, k) {
+      var q = pt(pp, D.p_minus[k]);
+      el("circle", { cx: q[0], cy: q[1], r: 2.4, fill: LIGHTGREEN, "fill-opacity": 0.8 }, layers[3]);
+    });
+    el("circle", { cx: hj[0], cy: hj[1], r: 6, fill: GREEN }, layers[3]);
+    var lab = lbl(hj[0] + 9, hj[1] - 6, "h", "start", layers[3]);
+    var sb = el("tspan", { "baseline-shift": "sub", style: "font-size:0.8em" }, lab); sb.textContent = "j";
+    var tail = el("tspan", {}, lab); tail.textContent = " (j = " + D.j + ")";
+
+    // base and layer 1 labels go on top of every layer, each on a background-colored halo,
+    // so no line or point from any layer runs through their text
+    var baseText = el("g", {}), l1Text = el("g", {});
+    layers["1t"] = l1Text;
+    Array.prototype.slice.call(svg.children).forEach(function (c) { if (c.tagName === "text") baseText.appendChild(c); });
+    Array.prototype.slice.call(layers[1].querySelectorAll("text")).forEach(function (t) { l1Text.appendChild(t); });
+    Array.prototype.slice.call(baseText.children).concat(Array.prototype.slice.call(l1Text.children)).forEach(function (t) {
+      t.setAttribute("stroke", BG); t.setAttribute("stroke-width", 5); t.setAttribute("stroke-linejoin", "round"); t.setAttribute("paint-order", "stroke");
+    });
+
+    buttons.forEach(apply);
+  }
 
   function apply(btn) {
     var on = btn.getAttribute("aria-pressed") === "true";
@@ -6599,17 +6669,21 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     btn.style.color = on ? "#ffffff" : "#8b8e94";
     btn.style.border = on ? "1px solid #534AB7" : "1px solid #8b8e94";
     var n = btn.getAttribute("data-layer");
-    layers[n].style.display = on ? "" : "none";
+    if (layers[n]) layers[n].style.display = on ? "" : "none";
+    if (n === "1" && layers["1t"]) layers["1t"].style.display = on ? "" : "none";
     var cap = captions.querySelector('.tt-caption[data-layer="' + n + '"]');
     if (cap) cap.hidden = !on;
   }
   buttons.forEach(function (btn) {
-    apply(btn);
     btn.addEventListener("click", function () {
       btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") === "true" ? "false" : "true");
       apply(btn);
     });
   });
+  render();
+  var timer;
+  window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(render, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 })();
 </script>
 </body>
