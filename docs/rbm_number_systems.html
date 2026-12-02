@@ -1840,6 +1840,18 @@
   .tt-caption { margin: 0 0 0.8rem; }
   .tt-captions .v2-step1-line { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
   .tt-caption-title { color: var(--ink); }
+  /* embedded videos: to the right of a heading, top-aligned; below it on narrow screens */
+  .vid-row { display: flex; align-items: flex-start; gap: 1.5rem; }
+  .vid-row-main { flex: 1 1 auto; min-width: 0; }
+  .vid-box { flex: 0 0 240px; width: 240px; margin: 0 0 0.75rem; }
+  .vid-label { display: block; font-family: var(--sans); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #3a3d42; margin: 0 0 0.35rem; }
+  .vid-frame { width: 240px; height: 135px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #000; }
+  .vid-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  @media (max-width: 767px) {
+    .vid-row { flex-direction: column; gap: 0.6rem; }
+    .vid-box { flex: none; width: 100%; }
+    .vid-frame { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  }
   .u1-figure { flex: 0 0 65%; max-width: 65%; overflow-x: auto; }
   .section-4 .v2-step1[id^="section-4-step"] { margin-top: 1.275rem; }   /* one body line (0.85rem x 1.5) above each step heading */
   .tt-legend { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); }
@@ -4706,9 +4718,17 @@
 
   <section class="section-2" id="section-2">
 
+    <div class="vid-row">
+    <div class="vid-row-main">
     <div class="section-head-2">
       <h2><span class="section-num">02</span>&nbsp;&middot;&nbsp;Data Selection Methodology</h2>
       <button type="button" class="collapse-toggle" aria-expanded="true" aria-controls="section-2-body" aria-label="Collapse section 2">&#8964;</button>
+    </div>
+    </div>
+        <figure class="vid-box">
+          <span class="vid-label">&#9654; Watch the video</span>
+          <div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/4Zk0b525lb8" title="Data selection methodology video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        </figure>
     </div>
 
     <div class="section-body" id="section-2-body">
@@ -5016,9 +5036,17 @@
       </div>
 
       <div class="v2-step1" id="section-4-step5">
+        <div class="vid-row">
+        <div class="vid-row-main">
         <span class="v2-step-heading">Step 5 &middot; Visible, weights and hidden on the hyperbolic plane</span>
 
         <p class="v2-step1-line">One user's ratings sit on one line; the weights move every movie; the hidden layer merges them into 128 points. Example: User 24127.</p>
+        </div>
+        <figure class="vid-box">
+          <span class="vid-label">&#9654; Watch the video</span>
+          <div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/Y0VHjs143ac" title="Step 5: visible, weights and hidden on the hyperbolic plane" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        </figure>
+        </div>
 
         <div class="tt-layer-buttons" id="u1-layer-buttons">
           <button type="button" class="tt-layer-btn" data-layer="1" aria-pressed="true">1 Visible</button>
