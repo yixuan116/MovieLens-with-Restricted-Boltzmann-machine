@@ -5045,7 +5045,7 @@
               <p class="v2-step1-line">rating coefficient a &rarr; a W&#8330;; mean coefficient b &rarr; b W&#8331;</p>
               <p class="v2-step1-line">the directions e&#8330;, e&#8331; stay; only the coefficients change</p>
               <p class="v2-step1-line">trained weights are small, so every movie moves close to 0 (inset)</p>
-              <p class="v2-step1-line">highlighted: one movie rated 4.0, z &rarr; z&prime;</p>
+              <p class="v2-step1-line">highlighted: one movie rated 4.0, z &rarr; z&prime; (z&prime; near 0, magnified in the inset)</p>
             </div>
             <div class="tt-caption" data-layer="3" hidden>
               <p class="v2-step1-line tt-caption-title">3 Hidden</p>
@@ -6575,6 +6575,8 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     // below the real axis the gap bars reach the axis, so this label sits on a background-colored halo
     var bneg = lbl(ox + boxHalf + 8, oy + FS + 5, "B < 0: below own mean", "start", null,
       { stroke: BG, "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" });
+    // every base label so far is an obstacle for later labels and arrows
+    Array.prototype.slice.call(svg.children).forEach(function (c) { if (c.tagName === "text" && c !== bneg) addBox(c.getBBox(), 2); });
 
     // layer 1: the user's line, parallel to e+, from b on e-; gray dots at the 10 rating levels;
     // a light green vertical bar from each dot to the real axis is that rating's gap B
@@ -6710,41 +6712,56 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
       el("circle", { cx: zpA[0], cy: zpA[1], r: 2.4, fill: PURPLE }, hl);
       el("circle", { cx: zpB[0], cy: zpB[1], r: 2.4, fill: PURPLE }, hl);
       el("circle", { cx: zp[0], cy: zp[1], r: 3.6, fill: PURPLE, stroke: BG, "stroke-width": 1.2 }, hl);
-      // thick purple arrow from z to z': a gentle curve, bent just enough to stay clear of every label and dot
-      // and to leave z away from the user line
-      var dx = zp[0] - z[0], dy = zp[1] - z[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len;
-      var mx = (z[0] + zp[0]) / 2, my = (z[1] + zp[1]) / 2, best = null;
+      var halo = { stroke: BG, "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" };
+      // z' at its true position in the main plot (inside the zoom box around 0): small purple hollow circle
+      var zm = pt(ex[1], ex[2]);
+      el("circle", { cx: zm[0], cy: zm[1], r: 4, fill: "none", stroke: PURPLE, "stroke-width": 1.6 }, hl);
+      addBox({ x: zm[0] - 5, y: zm[1] - 5, width: 10, height: 10 });
+      // its label: first free spot below the zoom box, then around it
+      var zmLab = lbl(0, 0, "z′", "start", hl, halo), byBot = oy + boxHalf;
+      var zc = [[zm[0], byBot + FS + 4, "middle"], [ox - boxHalf - 6, byBot + FS * 0.35, "end"], [ox - boxHalf - 6, byBot + FS + 4, "end"],
+                [zm[0] - 14, byBot + FS + 4, "middle"], [zm[0] + 14, byBot + FS + 4, "middle"], [zm[0], byBot + 2 * FS + 6, "middle"]];
+      for (var zk = 0; zk < zc.length; zk++) {
+        zmLab.setAttribute("x", zc[zk][0]); zmLab.setAttribute("y", zc[zk][1]); zmLab.setAttribute("text-anchor", zc[zk][2]);
+        var zb = zmLab.getBBox(), zbb = { x: zb.x - 2, y: zb.y - 1, width: zb.width + 4, height: zb.height + 2 };
+        if (!segs.some(function (sg) { return hitSeg(zbb, sg); }) && !boxes.some(function (c) { return hitBox(zbb, c); })) break;
+      }
+      addBox(zmLab.getBBox(), 2);
+      // z label first, so the arrow search keeps clear of it (left of the dot: the dashed side to a e+ runs up-left, the user line down-left)
+      addBox(lbl(z[0] - 12, z[1] + FS * 0.35, "z", "end", hl, halo).getBBox(), 2);
+      // thick purple arrow from z to z' in the main plot: a gentle curve, bent just enough to stay clear of
+      // every label and dot and to leave z away from the user line
+      // control point searched over a grid across the whole plot; the shortest clear curve wins
+      var mx = (z[0] + zm[0]) / 2, my = (z[1] + zm[1]) / 2, best = null, bestLen = Infinity;
       var lineU = [Math.SQRT1_2, -Math.SQRT1_2];   // user line direction on screen: up-right
-      for (var k = 0; k <= 40 && !best; k++) {
-        [k * 8, -k * 8].forEach(function (o) {
-          if (best) return;
-          var cx = mx + nx * o, cy = my + ny * o, P = [], clear = true;
-          for (var s = 0; s <= 80; s++) {
-            var t = s / 80, u = 1 - t;
-            P.push([u * u * z[0] + 2 * u * t * cx + t * t * zp[0], u * u * z[1] + 2 * u * t * cy + t * t * zp[1]]);
+      for (var gx2 = pad; gx2 <= W - pad; gx2 += 12) {
+        for (var gy2 = pad; gy2 <= H - pad; gy2 += 12) {
+          var d0x = gx2 - z[0], d0y = gy2 - z[1], d0 = Math.hypot(d0x, d0y);
+          if (d0 < 1 || Math.abs((d0x * lineU[0] + d0y * lineU[1]) / d0) > Math.cos(20 * Math.PI / 180)) continue;
+          var P = [], clear = true, plen = 0;
+          for (var s = 0; s <= 90; s++) {
+            var t = s / 90, u = 1 - t;
+            P.push([u * u * z[0] + 2 * u * t * gx2 + t * t * zm[0], u * u * z[1] + 2 * u * t * gy2 + t * t * zm[1]]);
+            if (s) plen += Math.hypot(P[s][0] - P[s - 1][0], P[s][1] - P[s - 1][1]);
           }
-          // leave z at least 20 degrees off the user line
-          var d0x = cx - z[0], d0y = cy - z[1], d0 = Math.hypot(d0x, d0y);
-          if (Math.abs((d0x * lineU[0] + d0y * lineU[1]) / d0) > Math.cos(20 * Math.PI / 180)) clear = false;
-          for (var q = 4; q < P.length - 2 && clear; q++) {
-            if (P[q][0] > ix - 2 && P[q][1] < iy + IN + 2) break;   // inside the inset: done
+          if (plen >= bestLen) continue;
+          for (var q = 4; q < P.length - 6 && clear; q++) {
             var pb = { x: P[q][0] - 3, y: P[q][1] - 3, width: 6, height: 6 };
-            if (boxes.some(function (c) { return hitBox(pb, c); })) clear = false;
+            if (pb.x < 2 || pb.y < 2 || pb.x + 6 > W - 2 || pb.y + 6 > H - 2) clear = false;
+            else if (boxes.some(function (c) { return hitBox(pb, c) && !(c.x <= zm[0] && zm[0] <= c.x + c.width && c.y <= zm[1] && zm[1] <= c.y + c.height); })) clear = false;
           }
-          if (clear) best = { cx: cx, cy: cy };
-        });
+          if (clear) { best = { cx: gx2, cy: gy2 }; bestLen = plen; }
+        }
       }
       if (!best) best = { cx: mx, cy: my };
-      var tx = zp[0] - best.cx, ty = zp[1] - best.cy, tl = Math.hypot(tx, ty), ux = tx / tl, uy = ty / tl;
-      var ex2 = zp[0] - ux * 6, ey2 = zp[1] - uy * 6, hd = 11, hw = 5.5, bx = ex2 - ux * hd, by = ey2 - uy * hd;
+      var tx = zm[0] - best.cx, ty = zm[1] - best.cy, tl = Math.hypot(tx, ty), ux = tx / tl, uy = ty / tl;
+      var ex2 = zm[0] - ux * 6, ey2 = zm[1] - uy * 6, hd = 11, hw = 5.5, bx = ex2 - ux * hd, by = ey2 - uy * hd;
       var s0x = z[0] + (best.cx - z[0]) / Math.hypot(best.cx - z[0], best.cy - z[1]) * 8;
       var s0y = z[1] + (best.cy - z[1]) / Math.hypot(best.cx - z[0], best.cy - z[1]) * 8;
       el("path", { d: "M" + s0x + "," + s0y + " Q" + best.cx + "," + best.cy + " " + bx + "," + by, fill: "none", stroke: PURPLE, "stroke-width": 2.5, "stroke-linecap": "round" }, hl);
       el("polygon", { points: [ex2, ey2, bx - uy * hw, by + ux * hw, bx + uy * hw, by - ux * hw].join(","), fill: PURPLE }, hl);
       // labels: z left of its dot (the dashed side to a e+ runs up-left, the user line down-left);
-      // z' to the right of its point, away from the e+ band the cloud lies along
-      var halo = { stroke: BG, "stroke-width": 5, "stroke-linejoin": "round", "paint-order": "stroke" };
-      addBox(lbl(z[0] - 12, z[1] + FS * 0.35, "z", "end", hl, halo).getBBox(), 2);
+      // z' in the inset to the right of its point, away from the e+ band the cloud lies along
       addBox(lbl(zp[0] + 9, zp[1] + FS * 0.35 + 2, "z′", "start", hl, halo).getBBox(), 2);
     }
 
