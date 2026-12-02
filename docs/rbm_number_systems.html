@@ -5013,7 +5013,7 @@
               <p class="v2-step1-line tt-caption-title">1 Visible</p>
               <p class="v2-step1-line">530 movies on one line</p>
               <p class="v2-step1-line">v = a e&#8330; + b e&#8331;</p>
-              <p class="v2-step1-line">dot size: movies at that rating</p>
+              <p class="v2-step1-line">&times;n: movies at that rating</p>
             </div>
             <div class="tt-caption" data-layer="2" hidden>
               <p class="v2-step1-line tt-caption-title">2 &times; weight, column j</p>
@@ -6513,7 +6513,9 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
   el("line", { x1: s0[0], y1: s0[1], x2: s1[0], y2: s1[1], stroke: INK, "stroke-width": 1.6 }, layers[1]);
   Object.keys(D.levels).forEach(function (r) {
     var q = pt(a(parseFloat(r)), D.b);
-    el("circle", { cx: q[0], cy: q[1], r: 1.5 + 0.9 * Math.sqrt(D.levels[r]), fill: GRAY, "fill-opacity": 0.55, stroke: GRAY, "stroke-width": 0.8 }, layers[1]);
+    el("circle", { cx: q[0], cy: q[1], r: 3, fill: GRAY }, layers[1]);
+    // count label to the right of the dot: lower-right side of the line, clear of the line and of e-
+    text(q[0] + 9, q[1] + 4, "\u00d7" + D.levels[r], { class: "d2-tick", style: "font-size:10px", "text-anchor": "start" }, layers[1]);
   });
   el("circle", { cx: s0[0], cy: s0[1], r: 4.5, fill: ORANGE }, layers[1]);
   text(s0[0] - 8, s0[1] + 4, "b", { class: "d2-axis-label", style: "font-size:13px", "text-anchor": "end" }, layers[1]);
