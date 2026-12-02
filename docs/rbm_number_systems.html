@@ -6615,6 +6615,19 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     [["a = " + D.b.toFixed(3), -12], ["(rating " + MU.toFixed(2) + ")", -12 + FS * 1.2]].forEach(function (r) {
       addBox(lbl(ea[0] - 12, ea[1] + r[1], r[0], "end", layers[1]).getBBox(), 2);
     });
+    // a at 4.0 stars on e+, gray dashed to the 4.0-star point on the user line (parallel to e-), as for 3.46
+    var a40 = a(4.0), e40 = pt(a40, 0), z40 = pt(a40, D.b);
+    el("line", { x1: e40[0], y1: e40[1], x2: z40[0], y2: z40[1], stroke: GRAY, "stroke-width": 1.1, "stroke-dasharray": "4 3" }, layers[1]);
+    addSeg(e40[0], e40[1], z40[0], z40[1]);
+    el("circle", { cx: e40[0], cy: e40[1], r: 3, fill: GRAY }, layers[1]);
+    addBox({ x: e40[0] - 4, y: e40[1] - 4, width: 8, height: 8 });
+    // label: two lines above the a = 0.657 label, ending left of e+ at the label's lowest point
+    var topPrev = ea[1] - 12 - FS * 0.8 - 4;   // top of the a = 0.657 label, less a gap
+    var l40b = lbl(0, topPrev - FS * 0.25, "(rating 4.0)", "end", layers[1]);
+    var l40a = lbl(0, topPrev - FS * 0.25 - FS * 1.2, "a = " + a40.toFixed(3), "end", layers[1]);
+    var lowY = l40b.getBBox().y + l40b.getBBox().height;
+    var xEnd = ox + (oy - lowY) - 10;   // e+ at that height is at x - ox = oy - y
+    [l40a, l40b].forEach(function (t) { t.setAttribute("x", xEnd); addBox(t.getBBox(), 2); });
     el("circle", { cx: s0[0], cy: s0[1], r: 4.5, fill: ORANGE }, layers[1]);
     addBox({ x: s0[0] - 6, y: s0[1] - 6, width: 12, height: 12 });
     // two-line label below left of the orange point (clear of e-, which runs up-left and down-right from it)
