@@ -5067,7 +5067,7 @@
 
         <div class="tt-layer-buttons" id="tt-layer-buttons">
           <button type="button" class="tt-layer-btn" data-layer="1" aria-pressed="true">1 Training</button>
-          <button type="button" class="tt-layer-btn" data-layer="2" aria-pressed="false">2 Reconstruction v&#770;</button>
+          <button type="button" class="tt-layer-btn" data-layer="2" aria-pressed="false">2 CD-1 &rarr; v&#770;</button>
           <button type="button" class="tt-layer-btn" data-layer="3" aria-pressed="false">3 Reading the rating</button>
           <button type="button" class="tt-layer-btn" data-layer="4" aria-pressed="false">4 Testing</button>
           <button type="button" class="tt-layer-btn" data-layer="5" aria-pressed="false">5 Strict vs generous</button>
@@ -5085,28 +5085,34 @@
               <p class="v2-step1-line">15 of 1k shown; bold = User 24127</p>
             </div>
             <div class="tt-caption" data-layer="2" hidden>
-              <p class="v2-step1-line tt-caption-title">2 Reconstruction v&#770;</p>
-              <p class="v2-step1-line">trained weights, one pass v &rarr; h &rarr; v&#770;</p>
-              <p class="v2-step1-line">v&#770;&#8331; &ne; b, so v&#770; sits off the line</p>
+              <p class="v2-step1-line tt-caption-title">2 CD-1 &rarr; reconstruction v&#770;</p>
+              <p class="v2-step1-line">CD-1 on the training ratings, 50 epochs: v&#8304; &rarr; h&#8304; &rarr; v&#185; &rarr; h&#185;, update W&#8330;, W&#8331;</p>
+              <p class="v2-step1-line">with the trained W: one pass v &rarr; h &rarr; v&#770; at each test movie</p>
+              <p class="v2-step1-line">v&#770;&#8331; &ne; b, so v&#770; sits off the user's line</p>
             </div>
             <div class="tt-caption" data-layer="3" hidden>
               <p class="v2-step1-line tt-caption-title">3 Reading the rating</p>
-              <p class="v2-step1-line">Step 4 rule: r&#770; = r&#770;&#8330; + 4.5(b &minus; v&#770;&#8331;)</p>
-              <p class="v2-step1-line">slide v&#770; along the real axis back to the user's own line</p>
+              <p class="v2-step1-line">r&#770; = r&#770;&#8330; + 4.5 (b &minus; v&#770;&#8331;)</p>
+              <p class="v2-step1-line">on the plane: v&#770; + (b &minus; v&#770;&#8331;) = (v&#770;&#8330; + b &minus; v&#770;&#8331;) e&#8330; + b e&#8331;</p>
+              <p class="v2-step1-line">adding a real number shifts v&#770; along the real axis; its k part is unchanged</p>
+              <p class="v2-step1-line">the e&#8331; coefficient becomes b, so the point lands on the user's own line</p>
             </div>
             <div class="tt-caption" data-layer="4" hidden>
               <p class="v2-step1-line tt-caption-title">4 Testing</p>
-              <p class="v2-step1-line">&#9679; &#8477; prediction, gray: &#8477; error</p>
-              <p class="v2-step1-line">&#9675; &#120123; prediction, red: &#120123; error</p>
+              <p class="v2-step1-line">error = predicted rating &minus; actual rating, in stars</p>
+              <p class="v2-step1-line">all three points share the user's b, so they lie on the user's line; distance along the line = rating difference</p>
+              <p class="v2-step1-line">&#9679; &#8477; prediction (ratings only), gray: &#8477; error</p>
+              <p class="v2-step1-line">&#9675; &#120123; prediction, purple: &#120123; error</p>
               <p class="v2-step1-line">&#9711; actual test rating</p>
-              <p class="v2-step1-line">across 1k users: &rho; = 0.7499, slope = 0.8274</p>
               <p class="v2-step1-line">RMSE 0.8431 &rarr; 0.7829, MAE 0.6481 &rarr; 0.5940</p>
             </div>
             <div class="tt-caption" data-layer="5" hidden>
               <p class="v2-step1-line tt-caption-title">5 Strict vs generous</p>
-              <p class="v2-step1-line">&#8601; down-left: &#120123; predicts below &#8477;</p>
-              <p class="v2-step1-line">&#8599; up-right: &#120123; predicts above &#8477;</p>
-              <p class="v2-step1-line">correction tracks the actual test gap: &rho; = 0.7499</p>
+              <p class="v2-step1-line">darker blue = more generous (higher &mu;<sub>u</sub>)</p>
+              <p class="v2-step1-line">arrow: from the &#8477; prediction (ratings only) to the &#120123; prediction</p>
+              <p class="v2-step1-line">&#8601; strict users: &#120123; predicts lower than &#8477;</p>
+              <p class="v2-step1-line">&#8599; generous users: &#120123; predicts higher than &#8477;</p>
+              <p class="v2-step1-line">correction tracks the actual test gap: &rho; = 0.7499, slope = 0.8274</p>
               <p class="v2-step1-line">strictest 10%: &#120123; below &#8477; by 0.7082 stars; most generous 10%: &#120123; above &#8477; by 0.5997 stars</p>
             </div>
           </div>
@@ -6351,7 +6357,7 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     var padL = 46, padR = 10, padT = 10, padB = 40;
     var dataAspect = (bMax - bMin) / (aMax - aMin);
     var H = stacked ? Math.max(Math.round((W - padL - padR) * dataAspect) + padT + padB, Math.round(W * 0.9))
-                    : Math.max(260, Math.round(captionsHeight() - legendH));
+                    : Math.round(W * 551 / 578);   // the height-to-width ratio the plot had before the captions grew, so the zoomed range stays put
     var w = W - padL - padR, hh = H - padT - padB;
     // 1:1 scale: fit the data box, then widen the shorter side so the plot fills the frame
     var S = Math.min(w / (aMax - aMin), hh / (bMax - bMin));
@@ -6423,7 +6429,7 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     users.forEach(function (u) {
       var rp = pt(u.rp, u.b), d = pt(u.d, u.b), r = pt(u.r, u.b);
       el("line", { x1: rp[0] - off, y1: rp[1] - off, x2: r[0] - off, y2: r[1] - off, stroke: GRAY, "stroke-width": 1.8 }, layers[4]);
-      el("line", { x1: d[0] + off, y1: d[1] + off, x2: r[0] + off, y2: r[1] + off, stroke: RED, "stroke-width": 1.8 }, layers[4]);
+      el("line", { x1: d[0] + off, y1: d[1] + off, x2: r[0] + off, y2: r[1] + off, stroke: "#7F77DD", "stroke-width": 1.8 }, layers[4]);
       el("circle", { cx: rp[0], cy: rp[1], r: 3, fill: GRAY }, layers[4]);
       el("circle", { cx: d[0], cy: d[1], r: 4, fill: "none", stroke: PURPLE, "stroke-width": 1.4 }, layers[4]);
       el("circle", { cx: r[0], cy: r[1], r: 5.8, fill: "none", stroke: GREEN, "stroke-width": 1.5 }, layers[4]);
