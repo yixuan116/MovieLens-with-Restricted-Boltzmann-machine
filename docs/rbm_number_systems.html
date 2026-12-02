@@ -5040,16 +5040,16 @@
             <div class="tt-caption" data-layer="2" hidden>
               <p class="v2-step1-line tt-caption-title">2 &times; weight</p>
               <p class="v2-step1-line">z &rarr; z&prime; = (a W&#8330;) e&#8330; + (b W&#8331;) e&#8331;</p>
-              <p class="v2-step1-line">why it moves: the weight multiplies each coefficient</p>
-              <p class="v2-step1-line">why near 0: trained weights are small, so both coefficients shrink (inset)</p>
-              <p class="v2-step1-line">why the direction changes: W&#8330; &ne; W&#8331;, so rating and mean shrink by different amounts</p>
+              <p class="v2-step1-line">the weight rescales each coefficient: a &rarr; a W&#8330;, b &rarr; b W&#8331;</p>
+              <p class="v2-step1-line">trained weights are small, so z&prime; lands near 0 (inset)</p>
+              <p class="v2-step1-line">W&#8330; &ne; W&#8331; rescales rating and mean unequally, turning z&prime; off its original direction</p>
             </div>
             <div class="tt-caption" data-layer="3" hidden>
               <p class="v2-step1-line tt-caption-title">3 Hidden</p>
-              <p class="v2-step1-line">why &Sigma; lands far away: 530 small moved points add up, e&#8330; to &minus;6.62 and e&#8331; to +2.02</p>
-              <p class="v2-step1-line">add bias c<sub>j</sub>, then sigmoid squeezes each coefficient into (0, 1)</p>
-              <p class="v2-step1-line">why h<sub>j</sub> sits low: sigmoid(&minus;6.55) &asymp; 0.001 and sigmoid(1.97) &asymp; 0.878, so h<sub>j</sub> lands near the e&#8331; corner</p>
-              <p class="v2-step1-line">128 columns give 128 hidden points; CD-1 continues h &rarr; v&prime; in Step 6</p>
+              <p class="v2-step1-line">the 530 moved points sum to &Sigma; = &minus;6.62 e&#8330; + 2.02 e&#8331;, well outside the square</p>
+              <p class="v2-step1-line">bias c<sub>j</sub> shifts it slightly; sigmoid maps each coefficient into (0, 1)</p>
+              <p class="v2-step1-line">sigmoid(&minus;6.55) &asymp; 0.001, sigmoid(1.97) &asymp; 0.878: h<sub>j</sub> settles near the e&#8331; corner</p>
+              <p class="v2-step1-line">128 columns yield 128 hidden points; CD-1 continues with h &rarr; v&prime; in Step 6</p>
             </div>
           </div>
         </div>
