@@ -6583,13 +6583,28 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
       addBox({ x: L.q[0] - 4, y: L.q[1] - 4, width: 8, height: 8 });
     });
     // where the line crosses the real axis: rating = own mean, gap 0
-    var g0 = pt(D.b, D.b);
+    var MU = 0.5 + 4.5 * D.b;   // the user's mean rating, back on the star scale
+    // from a = b on e+ to the circle, parallel to e- (perpendicular to e+): gray dashed, with a dot on e+
+    var ea = pt(D.b, 0), g0 = pt(D.b, D.b);
+    el("line", { x1: ea[0], y1: ea[1], x2: g0[0], y2: g0[1], stroke: GRAY, "stroke-width": 1.1, "stroke-dasharray": "4 3" }, layers[1]);
+    addSeg(ea[0], ea[1], g0[0], g0[1]);
+    el("circle", { cx: ea[0], cy: ea[1], r: 3, fill: GRAY }, layers[1]);
+    addBox({ x: ea[0] - 4, y: ea[1] - 4, width: 8, height: 8 });
+    // label above right of the dot, right of e+ (which continues up-right from the dot)
+    addBox(lbl(ea[0] + 30, ea[1] - 12, "a = " + D.b.toFixed(3) + " (rating " + MU.toFixed(2) + ")", "start", layers[1]).getBBox(), 2);
     el("circle", { cx: g0[0], cy: g0[1], r: 5, fill: "none", stroke: INK, "stroke-width": 1.2 }, layers[1]);
     addBox({ x: g0[0] - 6, y: g0[1] - 6, width: 12, height: 12 });
-    addBox(lbl(g0[0] - 10, g0[1] - 25, "gap = 0", "end", layers[1]).getBBox(), 2);
+    // two-line label centered above the circle, inside the wedge between the dashed line (up-left) and the user line (up-right)
+    var gl1 = lbl(g0[0], py(0.29), "gap = 0: rating = \u03bc\u1d64 = " + MU.toFixed(2), "middle", layers[1]);
+    var gl2 = lbl(g0[0], py(0.29) + FS * 1.25, "A = " + D.b.toFixed(3) + ", B = 0", "middle", layers[1]);
+    addBox(gl1.getBBox(), 2); addBox(gl2.getBBox(), 2);
     el("circle", { cx: s0[0], cy: s0[1], r: 4.5, fill: ORANGE }, layers[1]);
     addBox({ x: s0[0] - 6, y: s0[1] - 6, width: 12, height: 12 });
-    addBox(lbl(s0[0] - 10, s0[1] + FS * 0.35 + 3, "mean b", "end", layers[1]).getBBox(), 2);
+    // two-line label below left of the orange point (clear of e-, which runs up-left and down-right from it)
+    var mb1 = lbl(s0[0] + 6, s0[1] + 22, "mean b = " + D.b.toFixed(3) + " (\u03bc\u1d64 = " + MU.toFixed(2) + ")", "end", layers[1]);
+    var mb2 = lbl(s0[0] + 6, s0[1] + 22 + FS * 1.25, "a = 0: rating 0.5", "end", layers[1]);
+    var mbShift = Math.max(0, 2 - Math.min(mb1.getBBox().x, mb2.getBBox().x));
+    [mb1, mb2].forEach(function (t) { if (mbShift) t.setAttribute("x", s0[0] + 6 + mbShift); addBox(t.getBBox(), 2); });
     // count labels: lower-right side of the line at one fixed distance; placed from the largest count down,
     // and any label that would touch a line, a dot or another label is left out
     var OFF = 23;   // offset along (1, 1), i.e. perpendicular distance OFF * sqrt(2) from the line
@@ -6635,7 +6650,7 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     var d0 = pt(0, 0), dp = pt(1, 0), d1 = pt(1, 1), dm = pt(0, 1);
     el("polygon", { points: [d0, dp, d1, dm].map(function (q) { return q.join(","); }).join(" "), fill: GREEN, "fill-opacity": 0.04, stroke: GREEN, "stroke-width": 1 }, layers[3]);
     lbl(d1[0] + 4, d1[1] - 7, "1", "start", layers[3]);
-    lbl(px(0.42), py(0.3), "D", "start", layers[3]);
+    lbl(px(0.30), py(0.25), "D", "start", layers[3]);   // left of the layer 1 dashed line
     var J = D.j - 1, hj = pt(D.p_plus[J], D.p_minus[J]);
     sampled.forEach(function (m) {
       var q = pt(m[1], m[2]);
