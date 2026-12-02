@@ -6532,20 +6532,23 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
   // zoom inset, top left: the purple points crowd the origin at full scale
   var ext = 0;
   D.movies.forEach(function (m) { ext = Math.max(ext, Math.abs((m[1] + m[2]) / 2), Math.abs((m[1] - m[2]) / 2)); });
-  var IN = 120, half = IN / 2, ix = padL + 4, iy = padT + 4, icx = ix + half, icy = iy + half;
-  var raw = (half * 0.85) / (ext * S), nice = [2, 3, 4, 5, 6, 8, 10, 15, 20].filter(function (v) { return v <= raw; });
-  var Z = nice.length ? nice[nice.length - 1] : 1;
-  var boxHalf = half / Z;
-  el("rect", { x: px(0) - boxHalf, y: py(0) - boxHalf, width: 2 * boxHalf, height: 2 * boxHalf, fill: "none", stroke: PURPLE, "stroke-width": 0.8, "stroke-dasharray": "2 2" }, layers[2]);
+  var IN = Math.round((W - padL - padR) / 3), half = IN / 2, ix = padL + 4, iy = padT + 4, icx = ix + half, icy = iy + half;
+  // largest whole zoom at which the farthest purple point still fits inside the inset, centered on 0
+  var Z = Math.max(1, Math.floor((half * 0.97) / (ext * S)));
+  var boxHalf = half / Z, bx0 = px(0) - boxHalf, bx1 = px(0) + boxHalf, by0 = py(0) - boxHalf;
+  el("rect", { x: bx0, y: by0, width: 2 * boxHalf, height: 2 * boxHalf, fill: "none", stroke: PURPLE, "stroke-width": 0.8, "stroke-dasharray": "2 2" }, layers[2]);
+  // connectors: the box's two top corners to the inset's two bottom corners
+  el("line", { x1: bx0, y1: by0, x2: ix, y2: iy + IN, stroke: PURPLE, "stroke-width": 0.6, "stroke-opacity": 0.7 }, layers[2]);
+  el("line", { x1: bx1, y1: by0, x2: ix + IN, y2: iy + IN, stroke: PURPLE, "stroke-width": 0.6, "stroke-opacity": 0.7 }, layers[2]);
   var inset = el("g", {}, layers[2]);
   el("rect", { x: ix, y: iy, width: IN, height: IN, fill: "#fbfaf7", stroke: PURPLE, "stroke-width": 0.8 }, inset);
   el("line", { class: "d2-axis", x1: ix, y1: icy, x2: ix + IN, y2: icy }, inset);
   el("line", { class: "d2-axis", x1: icx, y1: iy, x2: icx, y2: iy + IN }, inset);
   D.movies.forEach(function (m) {
     var A = (m[1] + m[2]) / 2, B = (m[1] - m[2]) / 2;
-    el("circle", { cx: icx + A * S * Z, cy: icy - B * S * Z, r: 1.5, fill: PURPLE }, inset);
+    el("circle", { cx: icx + A * S * Z, cy: icy - B * S * Z, r: 1.6, fill: PURPLE }, inset);
   });
-  text(ix + 5, iy + 13, "×" + Z + " around 0", { class: "d2-axis-label", style: "font-size:11px" }, inset);
+  text(ix + 5, iy + 13, "\u00d7" + Z + " around 0", { class: "d2-axis-label", style: "font-size:11px" }, inset);
 
   // layer 3: the diamond D (0, e+, 1, e-), 128 hidden points, column j merged into h_j
   var d0 = pt(0, 0), dp = pt(1, 0), d1 = pt(1, 1), dm = pt(0, 1);
