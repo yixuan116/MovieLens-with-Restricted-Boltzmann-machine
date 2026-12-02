@@ -1913,7 +1913,8 @@
     .section-nav { top: 6rem; left: calc(50% + 540px); width: 200px; }
   }
   @media (max-width: 1479px) {
-    .section-nav { right: 16px; bottom: 16px; }
+    .section-nav { right: 16px; top: 50%; bottom: auto; }   /* JS sets the exact top; the button can be dragged along the right edge */
+    .snav-toggle { touch-action: none; }
     .snav-toggle { display: block; font-family: var(--mono); font-size: 0.8rem; color: var(--bg); background: var(--accent); border: 0; border-radius: 999px; padding: 0.55rem 1rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
     .snav-list { display: none; position: absolute; right: 0; bottom: calc(100% + 8px); width: 240px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px; padding: 0.4rem; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
     .section-nav.open .snav-list { display: block; }
@@ -6258,9 +6259,67 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
   if (!nav) return;
   var links = Array.prototype.slice.call(nav.querySelectorAll("a[data-target]"));
   var toggle = document.getElementById("snav-toggle");
-  toggle.addEventListener("click", function () {
+  var list = document.getElementById("snav-list");
+  var KEY = "rbm-snav-top", MARGIN = 8, floating = window.matchMedia("(max-width: 1479px)");
+  function clampTop(t) {
+    var maxT = window.innerHeight - toggle.offsetHeight - MARGIN;
+    return Math.min(Math.max(t, MARGIN), Math.max(MARGIN, maxT));
+  }
+  function setTop(t) { nav.style.top = clampTop(t) + "px"; }
+  function initialTop() {
+    var saved = null;
+    try { saved = window.localStorage.getItem(KEY); } catch (err) { saved = null; }
+    var t = saved === null ? NaN : parseFloat(saved);
+    return isFinite(t) ? t : (window.innerHeight - toggle.offsetHeight) / 2;
+  }
+  // the list opens below the button when it fits there, otherwise above, and never runs off screen
+  function placeList() {
+    if (!floating.matches) { list.style.top = list.style.bottom = list.style.maxHeight = list.style.overflowY = ""; return; }
+    var r = toggle.getBoundingClientRect(), below = window.innerHeight - r.bottom - 8 - MARGIN, above = r.top - 8 - MARGIN;
+    list.style.maxHeight = ""; list.style.overflowY = "";
+    var need = list.scrollHeight;
+    if (need <= below || below >= above) { list.style.top = "calc(100% + 8px)"; list.style.bottom = "auto"; if (need > below) { list.style.maxHeight = below + "px"; list.style.overflowY = "auto"; } }
+    else { list.style.bottom = "calc(100% + 8px)"; list.style.top = "auto"; if (need > above) { list.style.maxHeight = above + "px"; list.style.overflowY = "auto"; } }
+  }
+  function applyMode() {
+    if (floating.matches) setTop(initialTop());
+    else nav.style.top = "";
+    placeList();
+  }
+  applyMode();
+  if (floating.addEventListener) floating.addEventListener("change", applyMode); else floating.addListener(applyMode);
+  window.addEventListener("resize", function () { if (floating.matches) setTop(parseFloat(nav.style.top) || initialTop()); placeList(); });
+
+  // drag along the right edge: up to 5 px of movement is a click, more is a drag
+  var drag = null, suppressClick = false;
+  toggle.addEventListener("pointerdown", function (e) {
+    if (!floating.matches || (e.pointerType === "mouse" && e.button !== 0)) return;
+    drag = { id: e.pointerId, y0: e.clientY, top0: nav.getBoundingClientRect().top, moved: false };
+    try { toggle.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  toggle.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dy = e.clientY - drag.y0;
+    if (!drag.moved && Math.abs(dy) > 5) drag.moved = true;
+    if (drag.moved) { setTop(drag.top0 + dy); placeList(); e.preventDefault(); }
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (drag.moved) {
+      suppressClick = true;
+      setTimeout(function () { suppressClick = false; }, 60);   // in case no click follows the drag
+      try { window.localStorage.setItem(KEY, String(parseFloat(nav.style.top))); } catch (err) {}
+    }
+    try { toggle.releasePointerCapture(e.pointerId); } catch (err) {}
+    drag = null;
+  }
+  toggle.addEventListener("pointerup", endDrag);
+  toggle.addEventListener("pointercancel", endDrag);
+  toggle.addEventListener("click", function (e) {
+    if (suppressClick) { suppressClick = false; e.preventDefault(); return; }
     var open = nav.classList.toggle("open");
     toggle.setAttribute("aria-expanded", String(open));
+    if (open) placeList();
   });
   links.forEach(function (a) {
     a.addEventListener("click", function (e) {
