@@ -1833,12 +1833,19 @@
 
   .tt-layer-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 0.6rem; }
   .tt-layer-btn { font-family: var(--sans); font-size: 0.85rem; padding: 0.3rem 0.75rem; border-radius: 4px; cursor: pointer; }
-  .tt-figure-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.2rem; margin: 0 0 0.35rem; }
-  .tt-figure { flex: 1 1 420px; max-width: 620px; }
+  .tt-figure-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.2rem; margin: 0 0 0.35rem; min-width: 0; }
+  .tt-figure { flex: 1 1 420px; max-width: 620px; min-width: 0; }
   .tt-svg { width: 100%; height: auto; display: block; }
-  .tt-captions { flex: 1 1 220px; }
+  .tt-captions { flex: 1 1 220px; min-width: 0; }
   .tt-caption { margin: 0 0 0.8rem; }
+  .tt-captions .v2-step1-line { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
   .tt-caption-title { color: var(--ink); }
+  .tt-legend { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0 0; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); }
+  .tt-legend-bar { flex: 1 1 auto; min-width: 60px; height: 8px; border-radius: 4px; background: linear-gradient(to right, #B5D4F4, #0C447C); }
+  .tt-legend span { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .tt-figure, .tt-captions { flex: 1 1 100%; max-width: 100%; }
+  }
 
   .v2-weights-table-wrap { overflow-x: auto; margin: 0 0 0.6rem; }
   .v2-weights-table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 0.85rem; color: var(--ink-soft); }
@@ -5000,7 +5007,8 @@
 
         <div class="tt-figure-row">
           <div class="tt-figure">
-            <svg class="tt-svg" id="tt-svg" viewBox="0 0 520 500" role="img" aria-label="Hyperbolic plane with real part A on the horizontal axis and k times B on the vertical axis; one line per user parallel to e plus, starting at the user's mean b on e minus"></svg>
+            <svg class="tt-svg" id="tt-svg" viewBox="0 0 520 500" role="img" aria-label="Hyperbolic plane with real part A on the horizontal axis and k times B on the vertical axis, zoomed to the data; one line per user parallel to e plus, colored by the user's mean rating"></svg>
+            <div class="tt-legend"><span id="tt-legend-lo">strict</span><div class="tt-legend-bar"></div><span id="tt-legend-hi">generous</span></div>
           </div>
           <div class="tt-captions">
             <div class="tt-caption" data-layer="1">
@@ -5017,6 +5025,7 @@
               <p class="v2-step1-line tt-caption-title">3 Reading the rating</p>
               <p class="v2-step1-line">Step 4 rule: r&#770; = r&#770;&#8330; + 4.5(b &minus; v&#770;&#8331;)</p>
               <p class="v2-step1-line">slide v&#770; along the real axis back to the user's own line</p>
+              <p class="v2-step1-line">strict users: correction down; generous users: correction up (lowest 10% of &mu;<sub>u</sub>: &minus;0.7082 stars; highest 10%: +0.5997 stars)</p>
             </div>
             <div class="tt-caption" data-layer="4" hidden>
               <p class="v2-step1-line tt-caption-title">4 Testing</p>
@@ -5031,7 +5040,7 @@
 
         <p class="v2-step1-line">points are per-user averages over test movies</p>
 
-        <script type="application/json" id="tt-data">{"rho":0.7499,"slope":0.8274,"focus":24127,"users":[{"id":94976,"mu":2.7718,"b":0.5048,"r":0.4205,"rp":0.6221,"vp":0.6221,"vm":0.6581,"d":0.4688},{"id":44530,"mu":2.9892,"b":0.5532,"r":0.5729,"rp":0.6247,"vp":0.6247,"vm":0.656,"d":0.5219},{"id":76630,"mu":3.1086,"b":0.5797,"r":0.4868,"rp":0.5931,"vp":0.5931,"vm":0.6724,"d":0.5005},{"id":68558,"mu":3.2135,"b":0.603,"r":0.6085,"rp":0.6702,"vp":0.6702,"vm":0.6627,"d":0.6104},{"id":104345,"mu":3.2913,"b":0.6203,"r":0.5508,"rp":0.614,"vp":0.614,"vm":0.6711,"d":0.5632},{"id":70770,"mu":3.354,"b":0.6342,"r":0.5957,"rp":0.6255,"vp":0.6255,"vm":0.6621,"d":0.5976},{"id":25345,"mu":3.4232,"b":0.6496,"r":0.5786,"rp":0.6645,"vp":0.6645,"vm":0.6699,"d":0.6442},{"id":91643,"mu":3.4871,"b":0.6638,"r":0.6644,"rp":0.6841,"vp":0.6841,"vm":0.6565,"d":0.6915},{"id":55237,"mu":3.5562,"b":0.6792,"r":0.6493,"rp":0.6501,"vp":0.6501,"vm":0.6617,"d":0.6675},{"id":127256,"mu":3.5977,"b":0.6884,"r":0.7551,"rp":0.6897,"vp":0.6897,"vm":0.6553,"d":0.7228},{"id":81487,"mu":3.664,"b":0.7031,"r":0.6837,"rp":0.6694,"vp":0.6694,"vm":0.6589,"d":0.7136},{"id":127453,"mu":3.729,"b":0.7176,"r":0.6246,"rp":0.678,"vp":0.678,"vm":0.6563,"d":0.7393},{"id":115870,"mu":3.8034,"b":0.7341,"r":0.6809,"rp":0.6743,"vp":0.6743,"vm":0.6626,"d":0.7458},{"id":43180,"mu":3.916,"b":0.7591,"r":0.7571,"rp":0.654,"vp":0.654,"vm":0.6636,"d":0.7495},{"id":90186,"mu":4.0807,"b":0.7957,"r":0.7222,"rp":0.6764,"vp":0.6764,"vm":0.6662,"d":0.8056},{"id":24127,"mu":3.4557,"b":0.6568,"r":0.6224,"rp":0.652,"vp":0.652,"vm":0.6621,"d":0.6468}]}</script>
+        <script type="application/json" id="tt-data">{"rho":0.7499,"slope":0.8274,"focus":24127,"users":[{"id":94976,"mu":2.7718,"b":0.5048,"r":0.4205,"rp":0.6221,"vp":0.6221,"vm":0.6581,"d":0.4688},{"id":44530,"mu":2.9892,"b":0.5532,"r":0.5729,"rp":0.6247,"vp":0.6247,"vm":0.656,"d":0.5219},{"id":76630,"mu":3.1086,"b":0.5797,"r":0.4868,"rp":0.5931,"vp":0.5931,"vm":0.6724,"d":0.5005},{"id":68558,"mu":3.2135,"b":0.603,"r":0.6085,"rp":0.6702,"vp":0.6702,"vm":0.6627,"d":0.6104},{"id":104345,"mu":3.2913,"b":0.6203,"r":0.5508,"rp":0.614,"vp":0.614,"vm":0.6711,"d":0.5632},{"id":70770,"mu":3.354,"b":0.6342,"r":0.5957,"rp":0.6255,"vp":0.6255,"vm":0.6621,"d":0.5976},{"id":25345,"mu":3.4232,"b":0.6496,"r":0.5786,"rp":0.6645,"vp":0.6645,"vm":0.6699,"d":0.6442},{"id":91643,"mu":3.4871,"b":0.6638,"r":0.6644,"rp":0.6841,"vp":0.6841,"vm":0.6565,"d":0.6915},{"id":55237,"mu":3.5562,"b":0.6792,"r":0.6493,"rp":0.6501,"vp":0.6501,"vm":0.6617,"d":0.6675},{"id":127256,"mu":3.5977,"b":0.6884,"r":0.7551,"rp":0.6897,"vp":0.6897,"vm":0.6553,"d":0.7228},{"id":81487,"mu":3.664,"b":0.7031,"r":0.6837,"rp":0.6694,"vp":0.6694,"vm":0.6589,"d":0.7136},{"id":127453,"mu":3.729,"b":0.7176,"r":0.6246,"rp":0.678,"vp":0.678,"vm":0.6563,"d":0.7393},{"id":115870,"mu":3.8034,"b":0.7341,"r":0.6809,"rp":0.6743,"vp":0.6743,"vm":0.6626,"d":0.7458},{"id":43180,"mu":3.916,"b":0.7591,"r":0.7571,"rp":0.654,"vp":0.654,"vm":0.6636,"d":0.7495},{"id":90186,"mu":4.0807,"b":0.7957,"r":0.7222,"rp":0.6764,"vp":0.6764,"vm":0.6662,"d":0.8056},{"id":24127,"mu":3.4557,"b":0.6568,"r":0.6224,"rp":0.652,"vp":0.652,"vm":0.6621,"d":0.6468}],"strict_mean":-0.7082,"generous_mean":0.5997}</script>
       </div>
 
       <div class="v2-step1">
@@ -6227,12 +6236,33 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
   var D = JSON.parse(dataEl.textContent);
   var NS = "http://www.w3.org/2000/svg";
   var PURPLE = "#534AB7", GRAY = "#8b8e94", RED = "#c0392b", GREEN = "#2e8b57", INK = "#16181c";
-  // equal scale on both axes so e+ and e- sit at 45 degrees
-  var X0 = 50, Y0 = 20, S = 450 / 1.05, AMIN = -0.05, BMAX = 0.5;
-  function px(A) { return X0 + (A - AMIN) * S; }
-  function py(B) { return Y0 + (BMAX - B) * S; }
-  // point p e+ + m e-  ->  A = (p + m)/2, B = (p - m)/2
-  function pt(p, m) { return [px((p + m) / 2), py((p - m) / 2)]; }
+  var LO = [0xB5, 0xD4, 0xF4], HI = [0x0C, 0x44, 0x7C];
+  var figure = svg.parentNode, row = figure.parentNode, captions = row.querySelector(".tt-captions");
+  var buttons = document.querySelectorAll("#tt-layer-buttons .tt-layer-btn");
+
+  // point p e+ + m e-  ->  real part A = (p + m)/2, B = (p - m)/2
+  function AB(p, m) { return [(p + m) / 2, (p - m) / 2]; }
+  var users = D.users.slice().sort(function (u, v) { return (u.id === D.focus) - (v.id === D.focus); });
+  var others = users.filter(function (u) { return u.id !== D.focus; });
+  var muLo = Math.min.apply(null, others.map(function (u) { return u.mu; }));
+  var muHi = Math.max.apply(null, others.map(function (u) { return u.mu; }));
+  function lineColor(mu) {
+    var t = (mu - muLo) / (muHi - muLo);
+    return "rgb(" + LO.map(function (c, i) { return Math.round(c + t * (HI[i] - c)); }).join(",") + ")";
+  }
+  document.getElementById("tt-legend-lo").textContent = "strict · μᵤ = " + muLo.toFixed(4);
+  document.getElementById("tt-legend-hi").textContent = "generous · μᵤ = " + muHi.toFixed(4);
+
+  // data extent over every drawn point: v-hat, R prediction, D prediction, actual rating
+  var pts = [];
+  users.forEach(function (u) { pts.push(AB(u.vp, u.vm), AB(u.rp, u.b), AB(u.d, u.b), AB(u.r, u.b)); });
+  var aMin = Math.min.apply(null, pts.map(function (p) { return p[0]; }));
+  var aMax = Math.max.apply(null, pts.map(function (p) { return p[0]; }));
+  var bMin = Math.min.apply(null, pts.map(function (p) { return p[1]; }));
+  var bMax = Math.max.apply(null, pts.map(function (p) { return p[1]; }));
+  var mA = 0.15 * (aMax - aMin), mB = 0.15 * (bMax - bMin);
+  aMin -= mA; aMax += mA; bMin -= mB; bMax += mB;
+
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
@@ -6244,73 +6274,122 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     t.textContent = s;
     return t;
   }
-  var defs = el("defs", {});
-  var mk = el("marker", { id: "tt-arrow", viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" }, defs);
-  el("path", { d: "M0,0 L10,5 L0,10 z", fill: PURPLE }, mk);
-
-  // axes, ticks, labels
-  el("line", { class: "d2-axis", x1: px(AMIN), y1: py(0), x2: px(1.0), y2: py(0) });
-  el("line", { class: "d2-axis", x1: px(0), y1: py(BMAX), x2: px(0), y2: py(-0.5) });
-  [0, 0.5, 1].forEach(function (v) { text(px(v), py(-0.5) + 14, String(v), { class: "d2-tick", style: "font-size:11px", "text-anchor": "middle" }); });
-  [-0.5, 0.5].forEach(function (v) { text(px(AMIN) - 5, py(v) + 3, String(v), { class: "d2-tick", style: "font-size:11px", "text-anchor": "end" }); });
-  text(px(0.475), py(-0.5) + 30, "real part A", { class: "d2-axis-label", style: "font-size:13px", "text-anchor": "middle" });
-  text(14, py(0), "k \u00b7 B", { class: "d2-axis-label", style: "font-size:13px", "text-anchor": "middle", transform: "rotate(-90 14 " + py(0) + ")" });
-
-  // e+ and e- diagonals from the origin
-  el("line", { x1: px(0), y1: py(0), x2: px(0.5), y2: py(0.5), stroke: INK, "stroke-width": 1, "stroke-dasharray": "4 3" });
-  el("line", { x1: px(0), y1: py(0), x2: px(0.5), y2: py(-0.5), stroke: INK, "stroke-width": 1, "stroke-dasharray": "4 3" });
-  text(px(0.5) + 6, py(0.5) + 4, "e\u208a", { class: "d2-axis-label", style: "font-size:13px" });
-  text(px(0.5) + 6, py(-0.5) + 4, "e\u208b", { class: "d2-axis-label", style: "font-size:13px" });
+  function captionsHeight() {
+    var caps = captions.querySelectorAll(".tt-caption"), was = [];
+    caps.forEach(function (c, i) { was[i] = c.hidden; c.hidden = false; });
+    var hgt = captions.getBoundingClientRect().height;
+    caps.forEach(function (c, i) { c.hidden = was[i]; });
+    return hgt;
+  }
+  function niceStep(range) {
+    var raw = range / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
+    return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p;
+  }
 
   var layers = {};
-  [1, 2, 3, 4].forEach(function (n) { layers[n] = el("g", { "data-layer": n }); });
-  var users = D.users.slice().sort(function (u, v) { return (u.id === D.focus) - (v.id === D.focus); });
+  function render() {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var W = Math.max(260, figure.clientWidth);
+    var stacked = captions.getBoundingClientRect().top > figure.getBoundingClientRect().top + 10;
+    var legendH = figure.querySelector(".tt-legend").getBoundingClientRect().height + 6;
+    var padL = 46, padR = 10, padT = 10, padB = 40;
+    var dataAspect = (bMax - bMin) / (aMax - aMin);
+    var H = stacked ? Math.max(Math.round((W - padL - padR) * dataAspect) + padT + padB, Math.round(W * 0.9))
+                    : Math.max(260, Math.round(captionsHeight() - legendH));
+    var w = W - padL - padR, hh = H - padT - padB;
+    // 1:1 scale: fit the data box, then widen the shorter side so the plot fills the frame
+    var S = Math.min(w / (aMax - aMin), hh / (bMax - bMin));
+    var aC = (aMin + aMax) / 2, bC = (bMin + bMax) / 2;
+    var A0 = aC - w / S / 2, A1 = aC + w / S / 2, B0 = bC - hh / S / 2, B1 = bC + hh / S / 2;
+    function px(A) { return padL + (A - A0) * S; }
+    function py(B) { return padT + (B1 - B) * S; }
+    function pt(p, m) { var q = AB(p, m); return [px(q[0]), py(q[1])]; }
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
 
-  // layer 1: one line per user, parallel to e+, starting at b on e-
-  users.forEach(function (u) {
-    var f = u.id === D.focus, s = pt(0, u.b), e = pt(1, u.b);
-    el("line", { x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: f ? INK : GRAY, "stroke-width": f ? 2.2 : 0.7, "stroke-opacity": f ? 1 : 0.7 }, layers[1]);
-  });
-  // layer 2: reconstruction (v+, v-)
-  users.forEach(function (u) {
-    var p = pt(u.vp, u.vm);
-    el("circle", { cx: p[0], cy: p[1], r: 2.6, fill: PURPLE }, layers[2]);
-  });
-  // layer 3: slide along the real axis to the user's own line, ending at the D prediction
-  users.forEach(function (u) {
-    var p = pt(u.vp, u.vm), q = pt(u.d, u.b);
-    el("line", { x1: p[0], y1: p[1], x2: q[0], y2: p[1], stroke: PURPLE, "stroke-width": 1, "stroke-dasharray": "3 2", "marker-end": "url(#tt-arrow)" }, layers[3]);
-    el("circle", { cx: q[0], cy: q[1], r: 3.2, fill: "none", stroke: PURPLE, "stroke-width": 1.3 }, layers[3]);
-  });
-  // layer 4: R prediction, D prediction, actual rating on each user line; error segments side by side
-  var off = 1.8 / Math.SQRT2;   // shift perpendicular to the line (along e-), in px
-  users.forEach(function (u) {
-    var rp = pt(u.rp, u.b), d = pt(u.d, u.b), r = pt(u.r, u.b);
-    el("line", { x1: rp[0] - off, y1: rp[1] - off, x2: r[0] - off, y2: r[1] - off, stroke: GRAY, "stroke-width": 1.6 }, layers[4]);
-    el("line", { x1: d[0] + off, y1: d[1] + off, x2: r[0] + off, y2: r[1] + off, stroke: RED, "stroke-width": 1.6 }, layers[4]);
-    el("circle", { cx: rp[0], cy: rp[1], r: 2.4, fill: GRAY }, layers[4]);
-    el("circle", { cx: d[0], cy: d[1], r: 3.2, fill: "none", stroke: PURPLE, "stroke-width": 1.3 }, layers[4]);
-    el("circle", { cx: r[0], cy: r[1], r: 4.6, fill: "none", stroke: GREEN, "stroke-width": 1.4 }, layers[4]);
-  });
+    var defs = el("defs", {});
+    var cp = el("clipPath", { id: "tt-clip" }, defs);
+    el("rect", { x: padL, y: padT, width: w, height: hh }, cp);
+    [["tt-arrow", PURPLE], ["tt-arrow-ink", INK]].forEach(function (m) {
+      var mk = el("marker", { id: m[0], viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M0,0 L10,5 L0,10 z", fill: m[1] }, mk);
+    });
 
-  var buttons = document.querySelectorAll("#tt-layer-buttons .tt-layer-btn");
-  function paint(btn) {
+    // frame axes and ticks
+    el("line", { class: "d2-axis", x1: padL, y1: padT + hh, x2: padL + w, y2: padT + hh });
+    el("line", { class: "d2-axis", x1: padL, y1: padT, x2: padL, y2: padT + hh });
+    var st = niceStep(Math.max(A1 - A0, B1 - B0));
+    var dec = Math.max(0, -Math.floor(Math.log10(st) + 1e-9));
+    for (var a = Math.ceil(A0 / st) * st; a <= A1 + 1e-9; a += st)
+      text(px(a), padT + hh + 14, a.toFixed(dec), { class: "d2-tick", style: "font-size:11px", "text-anchor": "middle" });
+    for (var b = Math.ceil(B0 / st) * st; b <= B1 + 1e-9; b += st)
+      text(padL - 5, py(b) + 3, (Math.abs(b) < 1e-9 ? 0 : b).toFixed(dec), { class: "d2-tick", style: "font-size:11px", "text-anchor": "end" });
+    text(padL + w / 2, H - 6, "real part A", { class: "d2-axis-label", style: "font-size:13px", "text-anchor": "middle" });
+    text(14, padT + hh / 2, "k · B", { class: "d2-axis-label", style: "font-size:13px", "text-anchor": "middle", transform: "rotate(-90 14 " + (padT + hh / 2) + ")" });
+
+    var plot = el("g", { "clip-path": "url(#tt-clip)" });
+    if (B0 < 0 && B1 > 0) el("line", { class: "d2-axis", x1: padL, y1: py(0), x2: padL + w, y2: py(0) }, plot);
+    [1, 2, 3, 4].forEach(function (n) { layers[n] = el("g", { "data-layer": n }, plot); });
+
+    // layer 1: one line per user, parallel to e+, starting at b on e-; only the part inside the frame shows
+    users.forEach(function (u) {
+      var f = u.id === D.focus, s = pt(0, u.b), e = pt(1, u.b);
+      el("line", { x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: f ? INK : lineColor(u.mu), "stroke-width": f ? 2.6 : 1.4 }, layers[1]);
+    });
+    // layer 2: reconstruction (v+, v-)
+    users.forEach(function (u) {
+      var p = pt(u.vp, u.vm);
+      el("circle", { cx: p[0], cy: p[1], r: 3.2, fill: PURPLE }, layers[2]);
+    });
+    // layer 3: slide along the real axis to the user's own line, ending at the D prediction
+    users.forEach(function (u) {
+      var p = pt(u.vp, u.vm), q = pt(u.d, u.b);
+      el("line", { x1: p[0], y1: p[1], x2: q[0], y2: p[1], stroke: PURPLE, "stroke-width": 1.1, "stroke-dasharray": "3 2", "marker-end": "url(#tt-arrow)" }, layers[3]);
+      el("circle", { cx: q[0], cy: q[1], r: 4, fill: "none", stroke: PURPLE, "stroke-width": 1.4 }, layers[3]);
+    });
+    // layer 4: R prediction, D prediction, actual rating on each user line; error segments side by side
+    var off = 2.2 / Math.SQRT2;
+    users.forEach(function (u) {
+      var rp = pt(u.rp, u.b), d = pt(u.d, u.b), r = pt(u.r, u.b);
+      el("line", { x1: rp[0] - off, y1: rp[1] - off, x2: r[0] - off, y2: r[1] - off, stroke: GRAY, "stroke-width": 1.8 }, layers[4]);
+      el("line", { x1: d[0] + off, y1: d[1] + off, x2: r[0] + off, y2: r[1] + off, stroke: RED, "stroke-width": 1.8 }, layers[4]);
+      el("circle", { cx: rp[0], cy: rp[1], r: 3, fill: GRAY }, layers[4]);
+      el("circle", { cx: d[0], cy: d[1], r: 4, fill: "none", stroke: PURPLE, "stroke-width": 1.4 }, layers[4]);
+      el("circle", { cx: r[0], cy: r[1], r: 5.8, fill: "none", stroke: GREEN, "stroke-width": 1.5 }, layers[4]);
+    });
+
+    // direction key, top left: the origin and the full diagonals are off screen
+    var kx = padL + 8, ky = padT + 6, L = 24;
+    var key = el("g", {});
+    el("rect", { x: kx, y: ky, width: 128, height: 2 * L + 16, rx: 4, fill: "#fbfaf7", "fill-opacity": 0.92, stroke: "#e1ded6" }, key);
+    var ox = kx + 10, oy = ky + 8 + L;
+    el("line", { x1: ox, y1: oy, x2: ox + L, y2: oy - L, stroke: INK, "stroke-width": 1.2, "marker-end": "url(#tt-arrow-ink)" }, key);
+    el("line", { x1: ox, y1: oy, x2: ox + L, y2: oy + L, stroke: INK, "stroke-width": 1.2, "marker-end": "url(#tt-arrow-ink)" }, key);
+    text(ox + L + 6, oy - L + 8, "e₊ (rating a)", { class: "d2-axis-label", style: "font-size:12px" }, key);
+    text(ox + L + 6, oy + L + 1, "e₋ (mean b)", { class: "d2-axis-label", style: "font-size:12px" }, key);
+
+    buttons.forEach(apply);
+  }
+
+  function apply(btn) {
     var on = btn.getAttribute("aria-pressed") === "true";
     btn.style.background = on ? "#534AB7" : "transparent";
     btn.style.color = on ? "#ffffff" : "#8b8e94";
     btn.style.border = on ? "1px solid #534AB7" : "1px solid #8b8e94";
     var n = btn.getAttribute("data-layer");
-    layers[n].style.display = on ? "" : "none";
-    var cap = document.querySelector('.tt-caption[data-layer="' + n + '"]');
+    if (layers[n]) layers[n].style.display = on ? "" : "none";
+    var cap = captions.querySelector('.tt-caption[data-layer="' + n + '"]');
     if (cap) cap.hidden = !on;
   }
   buttons.forEach(function (btn) {
-    paint(btn);
     btn.addEventListener("click", function () {
       btn.setAttribute("aria-pressed", btn.getAttribute("aria-pressed") === "true" ? "false" : "true");
-      paint(btn);
+      apply(btn);
     });
   });
+  render();
+  var timer;
+  window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(render, 120); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
 })();
 </script>
 </body>

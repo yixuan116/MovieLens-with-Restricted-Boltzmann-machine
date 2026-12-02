@@ -15,6 +15,14 @@
     "intercept": -0.04563615794682678,
     "n_users": 1000
   },
+  "strict_vs_generous": {
+    "mu_cut_10": 2.9519684579439254,
+    "mu_cut_90": 3.940754815200416,
+    "strict_n": 100,
+    "strict_mean_correction": -0.7082314491271973,
+    "generous_n": 100,
+    "generous_mean_correction": 0.5996984839439392
+  },
   "focus_user": 24127,
   "users": [
     {
