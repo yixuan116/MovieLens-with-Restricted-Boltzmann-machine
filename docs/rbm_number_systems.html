@@ -5003,12 +5003,13 @@
           <button type="button" class="tt-layer-btn" data-layer="2" aria-pressed="false">2 Reconstruction v&#770;</button>
           <button type="button" class="tt-layer-btn" data-layer="3" aria-pressed="false">3 Reading the rating</button>
           <button type="button" class="tt-layer-btn" data-layer="4" aria-pressed="false">4 Testing</button>
+          <button type="button" class="tt-layer-btn" data-layer="5" aria-pressed="false">5 Strict vs generous</button>
         </div>
 
         <div class="tt-figure-row">
           <div class="tt-figure">
             <svg class="tt-svg" id="tt-svg" viewBox="0 0 520 500" role="img" aria-label="Hyperbolic plane with real part A on the horizontal axis and k times B on the vertical axis, zoomed to the data; one line per user parallel to e plus, colored by the user's mean rating"></svg>
-            <div class="tt-legend"><span id="tt-legend-lo">strict</span><div class="tt-legend-bar"></div><span id="tt-legend-hi">generous</span></div>
+            <div class="tt-legend" id="tt-legend" style="visibility:hidden"><span id="tt-legend-lo">strict</span><div class="tt-legend-bar"></div><span id="tt-legend-hi">generous</span></div>
           </div>
           <div class="tt-captions">
             <div class="tt-caption" data-layer="1">
@@ -5025,7 +5026,6 @@
               <p class="v2-step1-line tt-caption-title">3 Reading the rating</p>
               <p class="v2-step1-line">Step 4 rule: r&#770; = r&#770;&#8330; + 4.5(b &minus; v&#770;&#8331;)</p>
               <p class="v2-step1-line">slide v&#770; along the real axis back to the user's own line</p>
-              <p class="v2-step1-line">strict users: correction down; generous users: correction up (lowest 10% of &mu;<sub>u</sub>: &minus;0.7082 stars; highest 10%: +0.5997 stars)</p>
             </div>
             <div class="tt-caption" data-layer="4" hidden>
               <p class="v2-step1-line tt-caption-title">4 Testing</p>
@@ -5034,6 +5034,10 @@
               <p class="v2-step1-line">&#9711; actual test rating</p>
               <p class="v2-step1-line">across 1k users: &rho; = 0.7499, slope = 0.8274</p>
               <p class="v2-step1-line">RMSE 0.8431 &rarr; 0.7829, MAE 0.6481 &rarr; 0.5940</p>
+            </div>
+            <div class="tt-caption" data-layer="5" hidden>
+              <p class="v2-step1-line tt-caption-title">5 Strict vs generous</p>
+              <p class="v2-step1-line">strict users: correction down; generous users: correction up (lowest 10% of &mu;<sub>u</sub>: &minus;0.7082 stars; highest 10%: +0.5997 stars)</p>
             </div>
           </div>
         </div>
@@ -6328,12 +6332,17 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
 
     var plot = el("g", { "clip-path": "url(#tt-clip)" });
     if (B0 < 0 && B1 > 0) el("line", { class: "d2-axis", x1: padL, y1: py(0), x2: padL + w, y2: py(0) }, plot);
-    [1, 2, 3, 4].forEach(function (n) { layers[n] = el("g", { "data-layer": n }, plot); });
+    [1, 5, 2, 3, 4].forEach(function (n) { layers[n] = el("g", { "data-layer": n }, plot); });
 
     // layer 1: one line per user, parallel to e+, starting at b on e-; only the part inside the frame shows
     users.forEach(function (u) {
       var f = u.id === D.focus, s = pt(0, u.b), e = pt(1, u.b);
-      el("line", { x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: f ? INK : lineColor(u.mu), "stroke-width": f ? 2.6 : 1.4 }, layers[1]);
+      el("line", { x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: f ? INK : GRAY, "stroke-width": f ? 2.6 : 0.8, "stroke-opacity": f ? 1 : 0.7 }, layers[1]);
+    });
+    // layer 5: the same lines colored by mu_u, drawn over layer 1
+    users.forEach(function (u) {
+      var f = u.id === D.focus, s = pt(0, u.b), e = pt(1, u.b);
+      el("line", { x1: s[0], y1: s[1], x2: e[0], y2: e[1], stroke: f ? INK : lineColor(u.mu), "stroke-width": f ? 2.6 : 1.4 }, layers[5]);
     });
     // layer 2: reconstruction (v+, v-)
     users.forEach(function (u) {
@@ -6379,6 +6388,7 @@ var TIMELINE_DATA = {"users":[{"userId":78740,"train_dates":["2006-12-28","2006-
     if (layers[n]) layers[n].style.display = on ? "" : "none";
     var cap = captions.querySelector('.tt-caption[data-layer="' + n + '"]');
     if (cap) cap.hidden = !on;
+    if (n === "5") document.getElementById("tt-legend").style.visibility = on ? "visible" : "hidden";
   }
   buttons.forEach(function (btn) {
     btn.addEventListener("click", function () {
